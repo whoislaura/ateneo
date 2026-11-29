@@ -286,7 +286,7 @@ function Landing() {
                   <span className="anatomy-axis anatomy-axis-one" aria-hidden="true">CONTEXTO</span>
                   <span className="anatomy-axis anatomy-axis-two" aria-hidden="true">FUENTES</span>
                 </div>
-                <div className="anatomy-visual-foot"><span>TRAZABILIDAD ACADÉMICA</span><span className="anatomy-live-dot" /> DESLIZA PARA EXPLORAR</div>
+                <div className="anatomy-visual-foot"><span>TRAZABILIDAD ACADÉMICA</span><span className="anatomy-live-dot" /><span className="anatomy-hint-scroll">DESLIZA PARA EXPLORAR</span><span className="anatomy-hint-tap">TOCA UNA ETAPA</span></div>
               </div>
 
               <div className="anatomy-explainer">
