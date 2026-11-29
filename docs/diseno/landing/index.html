@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="../logo/a-simbolo-color.svg">
+<title>LexIA — maqueta de landing</title>
+<meta name="description" content="Maqueta interactiva de la landing de LexIA. Textos jurídicos ilustrativos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* shortcut: fuentes y GSAP por CDN porque es una maqueta; en la app van empaquetados (todo funciona sin internet) */
+:root{
+  --ink-950:#0B0A12; --ink-900:#14121D; --ink-800:#211E2C; --ink-700:#34303F; --ink-600:#4C4859;
+  --ink-500:#6B6779; --ink-400:#9E9AAD; --ink-300:#CBC7D6; --ink-200:#E4E1EB; --ink-100:#F1EFF5; --paper:#FAF9FC;
+  --v-50:#F6F3FF; --v-100:#ECE6FF; --v-200:#DBD0FF; --v-300:#C1B0FF; --v-400:#A389FA; --v-500:#8B6CF2;
+  --v-600:#6E4EE0; --v-700:#5937C4; --v-950:#1C1145;
+  --mint:#3DDBB0; --mint-ink:#0D6A50;
+  --line:#E3DDF2; --line-dark:rgba(193,176,255,.16);
+  --ok:#1E6B3A; --ok-bg:#E6F4EC; --mod:#8A5A00; --mod-bg:#FDF2DC; --der:#A12B2B; --der-bg:#FBEAEA;
+  --sans:'DM Sans',ui-sans-serif,system-ui,sans-serif; --mono:'DM Mono',ui-monospace,Menlo,monospace;
+  --serif:'Source Serif 4',Georgia,serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --container:1200px; --gutter:32px;
+}
+@media (max-width:767px){:root{--gutter:16px}}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink-900);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+img,svg{display:block;max-width:100%}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--v-500);outline-offset:3px;border-radius:4px}
+.container{max-width:var(--container);margin:0 auto;padding:0 var(--gutter)}
+.eyebrow{font:500 12px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--v-600);margin:0 0 16px}
+.dark .eyebrow{color:var(--v-300)}
+h1,h2,h3{margin:0;letter-spacing:-.025em;font-weight:600}
+.h2{font-size:clamp(32px,4.4vw,52px);line-height:1.06}
+.lead{font-size:clamp(17px,1.5vw,20px);color:var(--ink-600);max-width:560px}
+.dark{background:var(--ink-950);color:var(--ink-100)}
+.dark .lead{color:var(--ink-300)}
+.accent{color:var(--v-500)}
+.mono{font-family:var(--mono)}
+.tag{display:inline-flex;align-items:center;gap:6px;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:6px 8px;border-radius:6px}
+.tag--ok{color:var(--ok);background:var(--ok-bg)} .tag--mod{color:var(--mod);background:var(--mod-bg)} .tag--der{color:var(--der);background:var(--der-bg)}
+.tag--ilus{color:var(--ink-500);border:1px dashed var(--ink-300)}
+.dark .tag--ilus{color:var(--ink-400);border-color:var(--ink-600)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid transparent;transition:transform .3s var(--ease),background .2s,box-shadow .3s}
+.btn--primary{background:var(--v-600);color:#fff;box-shadow:0 8px 30px -8px rgba(110,78,224,.7)}
+.btn--primary:hover{background:var(--v-700);transform:translateY(-2px)}
+.btn--ghost{color:#fff;border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.04)}
+.btn--ghost:hover{border-color:var(--v-300)}
+.btn--light{background:#fff;color:var(--ink-950)}
+.section{padding:120px 0}
+@media (max-width:767px){.section{padding:80px 0}}
+
+/* ---------- Nav ---------- */
+.nav{position:fixed;inset:0 0 auto;z-index:50;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+.nav.is-solid{background:rgba(11,10,18,.82);backdrop-filter:blur(14px);border-color:var(--line-dark)}
+.nav__in{display:flex;align-items:center;gap:32px;height:72px}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;font-size:20px;letter-spacing:-.02em}
+.logo__mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--v-500),var(--v-700));display:grid;place-items:center;font:500 13px var(--mono);color:#fff}
+.nav__links{display:flex;gap:28px;margin-left:auto;list-style:none;padding:0}
+.nav__links a{color:var(--ink-300);text-decoration:none;font-size:15px}
+.nav__links a:hover{color:#fff}
+.nav .btn{min-height:40px;padding:0 18px;font-size:14px}
+@media (max-width:860px){.nav__links{display:none}.nav .btn{margin-left:auto}}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;isolation:isolate;padding-top:168px;overflow:hidden}
+.hero__glow{position:absolute;inset:-200px 0 auto;height:1100px;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 50% 40% at 50% 30%,rgba(139,108,242,.38),transparent 70%),radial-gradient(ellipse 30% 25% at 78% 18%,rgba(61,219,176,.14),transparent 70%)}
+.hero__grid{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(var(--line-dark) 1px,transparent 1px),linear-gradient(90deg,var(--line-dark) 1px,transparent 1px);background-size:72px 72px;
+  mask-image:radial-gradient(ellipse 70% 60% at 50% 20%,#000 30%,transparent 75%)}
+.hero__top{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:end}
+.hero__title{font-size:clamp(40px,6.2vw,80px);line-height:1.0;color:#fff}
+.hero__title .w{display:inline-block}
+.hero__side{display:flex;flex-direction:column;gap:28px}
+.hero__norms{font:500 12px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-400)}
+.hero__norms span{color:var(--ink-200)}
+.hero__actions{display:flex;gap:12px;flex-wrap:wrap}
+@media (max-width:900px){.hero{padding-top:128px}.hero__top{grid-template-columns:1fr;gap:28px}}
+
+/* Demo del producto */
+.stage{margin-top:80px;perspective:1600px;perspective-origin:50% 0}
+.frame{position:relative;max-width:1040px;margin:0 auto;padding:6px;border-radius:24px 24px 0 0;background:linear-gradient(180deg,rgba(193,176,255,.35),rgba(193,176,255,.05));
+  box-shadow:0 -30px 140px -30px rgba(139,108,242,.6);transform-origin:50% 100%}
+.frame__beam{position:absolute;top:0;left:40px;right:40px;height:1px;overflow:hidden}
+.frame__beam::before{content:"";position:absolute;inset:0 auto 0 0;width:30%;background:linear-gradient(90deg,transparent,#c9b8ff,#fff,#c9b8ff,transparent);animation:beam 5s ease-in-out 1.5s infinite;transform:translateX(-100%)}
+@keyframes beam{60%,100%{transform:translateX(440%)}}
+.app{background:#fff;color:var(--ink-900);border-radius:19px 19px 0 0;overflow:hidden;display:grid;grid-template-columns:1fr 360px;min-height:520px}
+.app__bar{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--ink-200);font-size:13px;color:var(--ink-500)}
+.app__dots{display:flex;gap:6px}.app__dots i{width:10px;height:10px;border-radius:50%;background:var(--ink-200)}
+.app__bar .tag{margin-left:auto}
+.chat{padding:24px 28px 20px;display:flex;flex-direction:column;gap:16px;border-right:1px solid var(--ink-200);min-width:0}
+.q{align-self:flex-end;max-width:85%;background:var(--v-600);color:#fff;padding:12px 16px;border-radius:16px 16px 4px 16px;min-height:46px}
+.caret{display:inline-block;width:2px;height:1em;background:currentColor;vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.wait{display:none;border:1px solid var(--line);background:var(--v-50);border-radius:12px;padding:14px 16px;font-size:14px}
+.wait.on{display:block}
+.wait__bar{height:3px;border-radius:2px;background:var(--v-100);overflow:hidden;margin-bottom:10px}
+.wait__bar i{display:block;height:100%;width:0;background:var(--v-600);transition:width 2.4s linear}
+.wait small{display:block;color:var(--ink-500);margin-top:2px}
+.ans p{margin:0 0 12px;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s var(--ease)}
+.ans p.on{opacity:1;transform:none}
+.mk{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 6px;margin-left:4px;border-radius:999px;border:0;background:var(--v-100);color:var(--v-700);font:500 12px var(--mono);vertical-align:1px;transition:background .2s,color .2s}
+.mk:hover,.mk.hl{background:var(--v-600);color:#fff}
+.ans__meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-500);opacity:0;transition:opacity .5s}
+.ans__meta.on{opacity:1}
+.ask{margin-top:auto;display:flex;align-items:center;gap:10px;border:1px solid var(--ink-200);border-radius:12px;padding:10px 10px 10px 16px;color:var(--ink-400);font-size:14px}
+.ask button{margin-left:auto;border:0;background:var(--ink-100);color:var(--ink-700);border-radius:8px;padding:8px 12px;font-size:13px}
+.src{background:var(--paper);padding:20px;display:flex;flex-direction:column;gap:12px}
+.src__h{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-500)}
+.cite{background:#fff;border:1px solid var(--ink-200);border-radius:12px;padding:14px;opacity:0;transform:translateX(16px);transition:opacity .5s,transform .5s var(--ease),border-color .25s,box-shadow .25s}
+.cite.on{opacity:1;transform:none}
+.cite.hl{border-color:var(--v-400);box-shadow:0 0 0 4px var(--v-100)}
+.cite__top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;font-weight:600;font-size:14px;line-height:1.3}
+.cite__id{font:400 11px var(--mono);color:var(--ink-500);margin:6px 0 8px;word-break:break-all}
+.cite blockquote{margin:0;padding-left:10px;border-left:3px solid var(--ok);font:15px/1.5 var(--serif);color:var(--ink-700)}
+.cite--mod blockquote{border-color:#D99A1E}
+.cite__warn{margin-top:10px;font-size:12px;color:var(--mod);background:var(--mod-bg);border-radius:6px;padding:6px 8px}
+.cite__g{margin-top:8px;font:400 11px var(--mono);color:var(--ink-500)}
+@media (max-width:860px){.app{grid-template-columns:1fr}.chat{border-right:0}.src{border-top:1px solid var(--ink-200)}.stage{margin-top:48px}}
+
+/* ---------- Marquee de normas ---------- */
+.marq{border-block:1px solid var(--line-dark);overflow:hidden;padding:22px 0;background:var(--ink-950)}
+.marq__track{display:flex;gap:56px;width:max-content;animation:marq 32s linear infinite}
+.marq__track span{font:500 13px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-400);white-space:nowrap;display:flex;align-items:center;gap:56px}
+.marq__track span::after{content:"✦";color:var(--v-500)}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* ---------- Anatomía ---------- */
+.anat{background:linear-gradient(180deg,var(--ink-950),#120E24 60%,var(--ink-950));color:var(--ink-100);overflow:hidden}
+.anat__pin{min-height:100vh;display:flex;align-items:center;padding:88px 0 32px}
+.anat__grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.anat__head{max-width:560px}
+.anat__head .h2{font-size:clamp(30px,3.4vw,44px)}
+.scene{height:min(58vh,480px);perspective:1800px;display:grid;place-items:end center;padding-bottom:20px}
+.stack{position:relative;width:320px;height:210px;transform-style:preserve-3d;transform:rotateX(58deg) rotateZ(-38deg)}
+.layer{position:absolute;inset:0;border-radius:18px;padding:18px;background:rgba(28,22,52,.92);border:1px solid rgba(193,176,255,.28);
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.6);transform-style:preserve-3d;transition:border-color .3s,background .3s,box-shadow .3s;font-size:12px;color:var(--ink-300)}
+.layer.act{border-color:var(--v-300);background:rgba(58,40,130,.95);box-shadow:0 0 0 1px var(--v-400),0 30px 80px -10px rgba(139,108,242,.7)}
+.layer__n{font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--v-300);margin-bottom:10px}
+.layer .row{height:9px;border-radius:5px;background:rgba(255,255,255,.12);margin:7px 0}
+.layer .row.v{background:rgba(61,219,176,.55)} .layer .row.x{background:rgba(255,255,255,.05);outline:1px dashed rgba(255,255,255,.2)}
+.layer .row.hl{background:var(--v-400)}
+.layer .pill{display:inline-block;padding:4px 8px;border-radius:6px;background:rgba(255,255,255,.1);margin:0 4px 4px 0;font:10px var(--mono)}
+.layer .seal{position:absolute;right:16px;bottom:16px;width:54px;height:54px;border-radius:50%;border:2px solid var(--mint);display:grid;place-items:center;color:var(--mint);font:600 18px var(--sans)}
+.parts{list-style:none;margin:0;padding:0;counter-reset:p;position:relative}
+.parts::before{content:"";position:absolute;left:15px;top:8px;bottom:8px;width:1px;background:var(--line-dark)}
+.parts__rail{position:absolute;left:15px;top:8px;width:1px;height:0;background:linear-gradient(var(--v-400),var(--mint))}
+.part{position:relative;padding:0 0 18px 52px;opacity:.38;transition:opacity .4s}
+.part.act{opacity:1}
+.part::before{counter-increment:p;content:counter(p);position:absolute;left:0;top:0;width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:var(--ink-950);border:1px solid var(--ink-600);font:500 13px var(--mono);color:var(--ink-300);transition:all .3s}
+.part.act::before{background:var(--v-600);border-color:var(--v-400);color:#fff}
+.part h3{font-size:18px;color:#fff;margin-bottom:4px}
+.part p{margin:0;color:var(--ink-300);font-size:15px}
+.part .you{display:block;margin-top:6px;font:500 11px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mint)}
+@media (max-width:900px){
+  .anat__pin{min-height:0;padding:80px 0}
+  .anat__grid{grid-template-columns:1fr;gap:24px}
+  .scene{height:400px}
+  .stack{width:260px;height:180px}
+  .part{opacity:1}
+}
+
+/* ---------- Pasos ---------- */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:64px;position:relative}
+.steps__line{position:absolute;top:27px;left:28px;right:28px;height:2px;background:var(--line);overflow:hidden}
+.steps__line i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--v-500),var(--mint));transform-origin:0 50%}
+.step{position:relative}
+.step__n{width:56px;height:56px;border-radius:50%;background:#fff;border:2px solid var(--v-200);display:grid;place-items:center;font:500 16px var(--mono);color:var(--v-700);margin-bottom:24px;position:relative;z-index:1}
+.step h3{font-size:22px;margin-bottom:8px}
+.step p{margin:0;color:var(--ink-600)}
+@media (max-width:767px){.steps{grid-template-columns:1fr;gap:40px}.steps__line{display:none}}
+
+/* ---------- Funciones (pestañas) ---------- */
+.feat{background:var(--paper)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:48px 0 24px;padding:6px;border:1px solid var(--line);border-radius:999px;width:max-content;max-width:100%;background:#fff}
+.tabs button{border:0;background:none;padding:10px 18px;border-radius:999px;color:var(--ink-600);font-weight:500;min-height:44px;display:flex;align-items:center;gap:8px}
+.tabs button[aria-selected=true]{background:var(--ink-950);color:#fff}
+.tabs .soon{font:500 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--v-600);background:var(--v-100);padding:3px 6px;border-radius:4px}
+.tabs button[aria-selected=true] .soon{background:var(--v-700);color:#fff}
+@media (max-width:767px){.tabs{border-radius:16px;width:100%}.tabs button{flex:1 1 45%;justify-content:center}}
+.panel{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:24px;padding:48px}
+.panel[hidden]{display:none}
+.panel h3{font-size:30px;line-height:1.15;margin-bottom:12px}
+.panel ul{padding:0;margin:20px 0 0;list-style:none;display:grid;gap:10px}
+.panel li{padding-left:28px;position:relative;color:var(--ink-700)}
+.panel li::before{content:"";position:absolute;left:0;top:7px;width:14px;height:8px;border-left:2px solid var(--v-600);border-bottom:2px solid var(--v-600);transform:rotate(-45deg)}
+.mini{background:var(--ink-950);border-radius:18px;padding:22px;color:var(--ink-200);min-height:300px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.mini::after{content:"";position:absolute;inset:auto -40% -60% auto;width:300px;height:300px;background:radial-gradient(circle,rgba(139,108,242,.35),transparent 70%)}
+.mini .card{background:rgba(255,255,255,.05);border:1px solid var(--line-dark);border-radius:12px;padding:12px 14px;font-size:14px;position:relative;z-index:1}
+.mini .card small{display:block;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-400);margin-bottom:4px}
+.gstep{display:flex;gap:12px;align-items:center}
+.gstep b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:500 12px var(--mono);background:rgba(255,255,255,.08);flex:none}
+.gstep.done b{background:var(--mint);color:var(--ink-950)}
+.gstep.cur{border-color:var(--v-400)}
+.calc{font:500 28px var(--mono);color:#fff;letter-spacing:-.02em}
+@media (max-width:900px){.panel{grid-template-columns:1fr;padding:24px;gap:28px}}
+
+/* ---------- Sin sustento ---------- */
+.honest{display:grid;grid-template-columns:.9fr 1.1fr;gap:64px;align-items:center}
+.switch{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:4px;margin:28px 0 0;background:#fff}
+.switch button{border:0;background:none;border-radius:999px;padding:10px 16px;min-height:44px;color:var(--ink-600);font-weight:500}
+.switch button[aria-pressed=true]{background:var(--v-600);color:#fff}
+.phone{width:340px;max-width:100%;margin:0 auto;border-radius:40px;padding:10px;background:var(--ink-950);box-shadow:0 40px 80px -30px rgba(28,17,69,.55)}
+.phone__in{background:#fff;border-radius:32px;min-height:560px;padding:44px 18px 18px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.phone__in .q{font-size:14px;min-height:0}
+.res{display:flex;flex-direction:column;gap:12px}
+.res[hidden]{display:none}
+.res p{margin:0;font-size:14px}
+.nosup{border:1px solid var(--ink-200);background:var(--paper);border-radius:14px;padding:16px;font-size:14px}
+.nosup b{display:block;margin-bottom:6px}
+.nosup ul{margin:10px 0 0;padding-left:18px;color:var(--ink-600)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{border:1px solid var(--v-200);color:var(--v-700);border-radius:999px;padding:8px 12px;font-size:13px}
+@media (max-width:900px){.honest{grid-template-columns:1fr;gap:40px}}
+
+/* ---------- Confianza ---------- */
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line-dark);border:1px solid var(--line-dark);border-radius:24px;overflow:hidden;margin-top:56px}
+.trust > div{background:var(--ink-950);padding:32px 28px;position:relative;overflow:hidden}
+.trust > div::before{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),rgba(139,108,242,.18),transparent 50%);opacity:0;transition:opacity .3s}
+.trust > div:hover::before{opacity:1}
+.trust .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(139,108,242,.14);color:var(--v-300);margin-bottom:28px}
+.trust h3{font-size:20px;color:#fff;margin-bottom:8px}
+.trust p{margin:0;color:var(--ink-400);font-size:15px}
+@media (max-width:960px){.trust{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.trust{grid-template-columns:1fr}}
+
+/* ---------- Planes ---------- */
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}
+.plan{border:1px solid var(--line);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:12px;background:#fff;transition:transform .4s var(--ease),box-shadow .4s,border-color .3s}
+.plan:hover{transform:translateY(-6px);border-color:var(--v-300);box-shadow:0 24px 50px -24px rgba(110,78,224,.45)}
+.plan--hi{background:var(--ink-950);color:#fff;border-color:var(--ink-950)}
+.plan--hi p{color:var(--ink-300)!important}
+.plan h3{font-size:22px}
+.plan p{margin:0;color:var(--ink-600);font-size:15px;flex:1}
+.plan .price{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--v-600)}
+.plan--hi .price{color:var(--v-300)}
+@media (max-width:960px){.plans{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.plans{grid-template-columns:1fr}}
+
+/* ---------- CTA + pie ---------- */
+.cta{position:relative;overflow:hidden;text-align:center}
+.cta::before{content:"";position:absolute;inset:auto 0 -50% 0;height:120%;background:radial-gradient(ellipse 50% 50% at 50% 100%,rgba(139,108,242,.45),transparent 70%);pointer-events:none}
+.cta .h2{color:#fff;max-width:760px;margin:0 auto 20px;position:relative}
+.cta .lead{margin:0 auto 36px;position:relative}
+.cta .hero__actions{justify-content:center;position:relative}
+.foot{border-top:1px solid var(--line-dark);padding:48px 0 56px;color:var(--ink-400);font-size:14px}
+.foot__in{display:grid;grid-template-columns:1fr 1.4fr;gap:40px}
+.legal{border:1px solid var(--line-dark);border-radius:14px;padding:16px 18px;display:flex;gap:12px;color:var(--ink-300)}
+.legal svg{flex:none;color:var(--v-300)}
+@media (max-width:767px){.foot__in{grid-template-columns:1fr}}
+
+.ilus-note{position:fixed;right:16px;bottom:16px;z-index:60;background:var(--ink-950);color:var(--ink-200);border:1px solid var(--line-dark);border-radius:10px;padding:8px 12px;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="container nav__in">
+    <a class="logo" href="#"><img src="../logo/a-horizontal-oscuro.svg" alt="LexIA" height="36" style="height:36px;width:auto;display:block"></a>
+    <ul class="nav__links">
+      <li><a href="#anatomia">Cómo responde</a></li>
+      <li><a href="#funciones">Funciones</a></li>
+      <li><a href="#planes">Planes</a></li>
+    </ul>
+    <a class="btn btn--primary" href="../app/login.html">Probar LexIA</a>
+  </div>
+</header>
+
+<main>
+<!-- ===== Hero ===== -->
+<section class="hero dark">
+  <div class="hero__glow" aria-hidden="true"></div>
+  <div class="hero__grid" aria-hidden="true"></div>
+  <div class="container hero__top">
+    <div>
+      <p class="eyebrow" data-hero>/ Cumplimiento para negocios privados en Cuba</p>
+      <h1 class="hero__title" id="heroTitle">Pregunte a la ley. Reciba <span class="accent">el artículo exacto.</span></h1>
+    </div>
+    <div class="hero__side" data-hero>
+      <p class="lead">LexIA responde dudas de MIPYMES y trabajadores por cuenta propia con la cita literal de la Gaceta Oficial y le avisa si el artículo cambió.</p>
+      <p class="hero__norms">Normas cargadas: <span>DL 88/2024</span> / <span>Ley 113/2012</span> / <span>Res. 166/2024 MINCEX</span></p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="../app/registro.html">Hacer una consulta</a>
+        <a class="btn btn--ghost" href="#anatomia">Ver cómo responde</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage container">
+    <div class="frame" id="frame">
+      <span class="frame__beam" aria-hidden="true"></span>
+      <div class="app" id="demo" aria-label="Demostración de una consulta (ejemplo ilustrativo)">
+        <div class="app__bar"><span class="app__dots"><i></i><i></i><i></i></span>Consulta · Dulcería La Ceiba S.R.L. <span class="tag tag--ilus">Ejemplo ilustrativo</span></div>
+        <div class="chat">
+          <div class="q" id="dq"></div>
+          <div class="wait" id="dw"><div class="wait__bar"><i></i></div>Buscando en las normas vigentes…<small>Puede tardar alrededor de un minuto.</small></div>
+          <div class="ans" id="da">
+            <p>No de forma directa: las formas de gestión no estatal importan por medio de una entidad autorizada para el comercio exterior, con la que firman un contrato.<button class="mk" data-c="1" aria-label="Ver cita 1">1</button></p>
+            <p>Antes de contratar, conviene tener al día la inscripción de la MIPYME y la documentación de la operación.<button class="mk" data-c="2" aria-label="Ver cita 2">2</button></p>
+            <div class="ans__meta"><span>Fecha de referencia · 25/11/2026</span><span>·</span><span>2 artículos citados</span></div>
+          </div>
+          <div class="ask">Escriba su pregunta… <button type="button" id="replay">↻ Repetir</button></div>
+        </div>
+        <aside class="src">
+          <div class="src__h">Fuentes citadas</div>
+          <article class="cite cite--mod" id="c1">
+            <div class="cite__top"><span>[1] Res. 166/2024 MINCEX, art. X</span><span class="tag tag--mod">Modificado</span></div>
+            <div class="cite__id">resolucion-166-2024-mincex:art-X</div>
+            <blockquote>«Las formas de gestión no estatal realizan sus operaciones de importación por medio de las entidades autorizadas…»</blockquote>
+            <div class="cite__warn">Este artículo tiene una modificación posterior. Revise el texto vigente.</div>
+            <div class="cite__g">Gaceta Oficial (ejemplo)</div>
+          </article>
+          <article class="cite" id="c2">
+            <div class="cite__top"><span>[2] DL 88/2024, art. Z</span><span class="tag tag--ok">Vigente</span></div>
+            <div class="cite__id">decreto-ley-88-2024:art-Z</div>
+            <blockquote>«Texto literal del artículo, tal como aparece en la Gaceta…»</blockquote>
+            <div class="cite__g">Gaceta Oficial (ejemplo)</div>
+          </article>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marq" aria-label="Normas cargadas">
+  <div class="marq__track" aria-hidden="true">
+    <span>Decreto-Ley 88/2024</span><span>Ley 113/2012 del Sistema Tributario</span><span>Resolución 166/2024 MINCEX</span>
+    <span>Decreto-Ley 88/2024</span><span>Ley 113/2012 del Sistema Tributario</span><span>Resolución 166/2024 MINCEX</span>
+  </div>
+</div>
+
+<!-- ===== Anatomía ===== -->
+<section class="anat" id="anatomia">
+  <div class="anat__pin" id="anatPin">
+    <div class="container anat__grid">
+      <div class="anat__left">
+      <div class="anat__head">
+        <p class="eyebrow">/ Anatomía de una respuesta</p>
+        <h2 class="h2" style="color:#fff">Lo que pasa entre su pregunta y la respuesta.</h2>
+      </div>
+      <div class="scene" aria-hidden="true">
+        <div class="stack" id="stack">
+          <div class="layer" data-l="0"><div class="layer__n">01 · Su pregunta</div><div class="pill">MIPYME</div><div class="pill">La Habana</div><div class="pill">Importación</div><div class="row" style="width:90%"></div><div class="row" style="width:60%"></div></div>
+          <div class="layer" data-l="1"><div class="layer__n">02 · Normas vigentes hoy</div><div class="row v" style="width:85%"></div><div class="row v" style="width:70%"></div><div class="row x" style="width:78%"></div><div class="row v" style="width:64%"></div></div>
+          <div class="layer" data-l="2"><div class="layer__n">03 · Artículos que aplican</div><div class="row" style="width:80%"></div><div class="row hl" style="width:72%"></div><div class="row" style="width:88%"></div><div class="row hl" style="width:50%"></div></div>
+          <div class="layer" data-l="3"><div class="layer__n">04 · Respuesta con cita</div><div class="row" style="width:92%"></div><div class="row" style="width:84%"></div><div class="pill">[1]</div><div class="row" style="width:70%"></div><div class="pill">[2]</div></div>
+          <div class="layer" data-l="4"><div class="layer__n">05 · Comprobación</div><div class="row v" style="width:60%"></div><div class="row v" style="width:48%"></div><div class="seal">✓</div></div>
+        </div>
+      </div>
+      </div>
+      <div style="position:relative"><span class="parts__rail" id="rail" aria-hidden="true"></span>
+      <ol class="parts" id="parts">
+        <li class="part"><h3>Entiende su caso</h3><p>Lee la pregunta junto al perfil de su negocio: tipo, provincia y actividad.</p><span class="you">Para usted: no repite los datos en cada consulta</span></li>
+        <li class="part"><h3>Mira solo lo que está en vigor</h3><p>Descarta lo derogado y compara cada artículo con la fecha de la consulta.</p><span class="you">Para usted: no le responde con una norma vieja</span></li>
+        <li class="part"><h3>Encuentra los artículos que aplican</h3><p>Busca en el texto de la Gaceta los artículos que tratan su duda.</p><span class="you">Para usted: la fuente es la ley, no una opinión</span></li>
+        <li class="part"><h3>Redacta en lenguaje claro</h3><p>Cada párrafo de la respuesta lleva su cita, con el texto literal a un toque.</p><span class="you">Para usted: lo comprueba usted mismo</span></li>
+        <li class="part"><h3>Comprueba antes de mostrar</h3><p>Si un párrafo no tiene artículo que lo respalde, no se muestra. Si no hay base, se lo dice.</p><span class="you">Para usted: sin cita no hay respuesta</span></li>
+      </ol></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Cómo funciona ===== -->
+<section class="section">
+  <div class="container">
+    <p class="eyebrow">/ Cómo funciona</p>
+    <h2 class="h2">Tres pasos, <span class="accent">ningún trámite.</span></h2>
+    <div class="steps" id="steps">
+      <div class="steps__line" aria-hidden="true"><i></i></div>
+      <div class="step"><div class="step__n">01</div><h3>Describa su negocio</h3><p>Tipo de actor económico, provincia y actividad. Una sola vez.</p></div>
+      <div class="step"><div class="step__n">02</div><h3>Pregunte como hablaría</h3><p>«¿Puedo importar directamente?» Sin términos jurídicos.</p></div>
+      <div class="step"><div class="step__n">03</div><h3>Lea y verifique</h3><p>Respuesta clara con el artículo citado y su estado de vigencia.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Funciones ===== -->
+<section class="section feat" id="funciones">
+  <div class="container">
+    <p class="eyebrow">/ Funciones</p>
+    <h2 class="h2">Hecho para el día a día de su negocio.</h2>
+    <div class="tabs" role="tablist" aria-label="Funciones">
+      <button role="tab" aria-selected="true" aria-controls="p1" id="t1">Consultas con cita</button>
+      <button role="tab" aria-selected="false" aria-controls="p2" id="t2" tabindex="-1">Guías paso a paso</button>
+      <button role="tab" aria-selected="false" aria-controls="p3" id="t3" tabindex="-1">Avisos de vigencia</button>
+      <button role="tab" aria-selected="false" aria-controls="p4" id="t4" tabindex="-1">Cálculo fiscal <span class="soon">Próximamente</span></button>
+    </div>
+    <div class="panel" role="tabpanel" id="p1" aria-labelledby="t1">
+      <div><h3>Respuestas que puede comprobar</h3><p class="lead">Cada párrafo enlaza al artículo de la Gaceta en el que se apoya.</p>
+        <ul><li>Texto literal del artículo</li><li>Estado: vigente, modificado o derogado</li><li>Fecha de referencia de la consulta</li></ul></div>
+      <div class="mini"><div class="card"><small>Pregunta</small>¿Qué necesito para importar como MIPYME?</div><div class="card"><small>Respuesta · ejemplo</small>Por medio de una entidad autorizada… <span class="mk">1</span></div><div class="card"><small>Cita</small><span class="mono" style="font-size:12px">resolucion-166-2024-mincex:art-X</span></div></div>
+    </div>
+    <div class="panel" role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+      <div><h3>Guías para operar sin perderse</h3><p class="lead">Trámites explicados paso a paso, con la entidad, los documentos y la norma de cada paso.</p>
+        <ul><li>Su avance se guarda en el teléfono</li><li>Cada paso cita su artículo</li><li>Primera guía: importar como MIPYME</li></ul></div>
+      <div class="mini"><div class="card gstep done"><b>✓</b>Reunir documentos del negocio</div><div class="card gstep done"><b>✓</b>Elegir entidad importadora</div><div class="card gstep cur"><b>3</b>Firmar el contrato de importación</div><div class="card gstep"><b>4</b>Seguir la operación</div><span class="tag tag--ilus" style="position:relative;z-index:1;align-self:flex-start">Pasos ilustrativos</span></div>
+    </div>
+    <div class="panel" role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+      <div><h3>Sepa cuándo cambió la norma</h3><p class="lead">Si un artículo citado fue modificado o derogado, la cita lo dice con claridad.</p>
+        <ul><li>Aviso visible en la propia cita</li><li>Nunca solo con color: siempre con texto</li><li>Consulte a una fecha concreta</li></ul></div>
+      <div class="mini"><div class="card"><small>Res. 166/2024 MINCEX, art. X</small><span class="tag tag--mod">Modificado</span><div style="margin-top:8px">Tiene una modificación posterior.</div></div><div class="card"><small>DL 88/2024, art. Z</small><span class="tag tag--ok">Vigente</span></div><div class="card"><small>Artículo derogado (ejemplo)</small><span class="tag tag--der">Derogado</span></div></div>
+    </div>
+    <div class="panel" role="tabpanel" id="p4" aria-labelledby="t4" hidden>
+      <div><h3>Cálculo fiscal <span class="tag tag--ilus">Próximamente</span></h3><p class="lead">Las cifras las calculará el programa con reglas revisadas, nunca el modelo de lenguaje.</p>
+        <ul><li>Basado en la Ley 113/2012</li><li>Cada cifra con su artículo</li></ul></div>
+      <div class="mini"><div class="card"><small>Vista previa · sin datos reales</small><div class="calc">— — —</div></div><div class="card" style="opacity:.6">En desarrollo</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Sin sustento ===== -->
+<section class="section">
+  <div class="container honest">
+    <div>
+      <p class="eyebrow">/ Honestidad</p>
+      <h2 class="h2">Cuando no hay base, <span class="accent">se lo decimos.</span></h2>
+      <p class="lead" style="margin-top:16px">LexIA no adivina. Si ninguna norma cargada responde su pregunta, lo dice y le propone qué hacer.</p>
+      <div class="switch" role="group" aria-label="Tipo de respuesta">
+        <button aria-pressed="true" data-r="ok">Con sustento</button>
+        <button aria-pressed="false" data-r="no">Sin sustento</button>
+      </div>
+    </div>
+    <div class="phone"><div class="phone__in">
+      <div class="res" id="rok">
+        <div class="q">¿Puedo importar directamente siendo MIPYME?</div>
+        <p>No de forma directa: se hace por medio de una entidad autorizada.<span class="mk">1</span></p>
+        <div class="cite cite--mod on"><div class="cite__top"><span>Res. 166/2024, art. X</span><span class="tag tag--mod">Modificado</span></div><blockquote style="margin-top:8px">«…por medio de las entidades autorizadas…»</blockquote></div>
+        <span class="tag tag--ilus" style="align-self:flex-start">Ejemplo ilustrativo</span>
+      </div>
+      <div class="res" id="rno" hidden>
+        <div class="q">¿Cuánto cuesta el registro de una marca?</div>
+        <div class="nosup"><b>No encontré sustento en las normas cargadas.</b>No puedo responder esta pregunta con una cita.
+          <ul><li>DL 88/2024</li><li>Ley 113/2012</li><li>Res. 166/2024 MINCEX</li></ul></div>
+        <div class="chips"><span>Reformular</span><span>Ver guías</span><span>Consultar a un profesional</span></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===== Confianza ===== -->
+<section class="section dark">
+  <div class="container">
+    <p class="eyebrow">/ Por qué confiar</p>
+    <h2 class="h2" style="color:#fff;max-width:720px">Hechos que puede comprobar, no promesas.</h2>
+    <div class="trust">
+      <div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16M4 12h16M4 19h10"/></svg></div><h3>Sin cita no hay respuesta</h3><p>Cada párrafo enlaza a un artículo de la Gaceta Oficial.</p></div>
+      <div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div><h3>Solo normas vigentes</h3><p>Se filtra por la fecha de la consulta y se marcan los cambios.</p></div>
+      <div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M8.5 8.6A6 6 0 0118 12M5 12a7 7 0 012-4.9M12 18h.01"/></svg></div><h3>Funciona sin internet</h3><p>Pensado para la conexión que hay, no la que quisiéramos.</p></div>
+      <div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6"/></svg></div><h3>Fuentes a la vista</h3><p>DL 88/2024, Ley 113/2012 y Res. 166/2024 MINCEX.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Planes ===== -->
+<section class="section" id="planes">
+  <div class="container">
+    <p class="eyebrow">/ Planes</p>
+    <h2 class="h2">Un plan para cada forma de gestión.</h2>
+    <div class="plans">
+      <div class="plan"><span class="price">Precio por definir</span><h3>Básico</h3><p>Para trabajadores por cuenta propia.</p><a class="btn" style="border-color:var(--line)" href="#cta">Avisarme</a></div>
+      <div class="plan plan--hi"><span class="price">Precio por definir</span><h3>Profesional</h3><p>Para MIPYMES: consultas y guías de operación.</p><a class="btn btn--primary" href="#cta">Avisarme</a></div>
+      <div class="plan"><span class="price">Precio por definir</span><h3>Asesores</h3><p>Para contadores y asesores con varios clientes.</p><a class="btn" style="border-color:var(--line)" href="#cta">Avisarme</a></div>
+      <div class="plan"><span class="price">Precio por definir</span><h3>Institucional</h3><p>Para entidades que acompañan al sector privado.</p><a class="btn" style="border-color:var(--line)" href="#cta">Hablemos</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="section dark cta" id="cta">
+  <div class="container">
+    <p class="eyebrow">/ Empiece hoy</p>
+    <h2 class="h2">Su próxima duda legal, <span class="accent">con el artículo delante.</span></h2>
+    <p class="lead">Pruebe LexIA con una pregunta real de su negocio.</p>
+    <div class="hero__actions"><a class="btn btn--light" href="../app/registro.html">Crear cuenta</a><a class="btn btn--ghost" href="#anatomia">Cómo responde</a></div>
+  </div>
+</section>
+</main>
+
+<footer class="dark foot">
+  <div class="container foot__in">
+    <div><a class="logo" href="#"><img src="../logo/a-horizontal-oscuro.svg" alt="LexIA" height="36" style="height:36px;width:auto;display:block"></a><p style="margin:16px 0 0">Asistente de cumplimiento normativo para negocios privados en Cuba.</p></div>
+    <div class="legal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>
+      <span><b style="color:#fff">Aviso legal.</b> Orientación informativa; no sustituye el criterio de un abogado o contador. Las citas de esta página son ilustrativas.</span></div>
+  </div>
+</footer>
+
+<div class="ilus-note">Maqueta · textos jurídicos ilustrativos</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasGsap = !!window.gsap && !reduce;
+  const sleep = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+
+  // Nav sólida al bajar
+  const nav = $('#nav');
+  const onScroll = () => nav.classList.toggle('is-solid', scrollY > 40);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // ---------- Demo de consulta ----------
+  const Q = '¿Puedo importar mercancías directamente siendo MIPYME?';
+  const dq = $('#dq'), dw = $('#dw'), ps = $$('#da p'), meta = $('.ans__meta'), cites = [$('#c1'), $('#c2')];
+  let run = 0;
+  async function demo() {
+    const id = ++run;
+    dq.textContent = ''; dw.classList.remove('on'); $('.wait__bar i').style.width = '0';
+    [...ps, meta, ...cites].forEach(e => e.classList.remove('on', 'hl'));
+    if (reduce) { dq.textContent = Q; [...ps, meta, ...cites].forEach(e => e.classList.add('on')); return; }
+    const caret = Object.assign(document.createElement('span'), { className: 'caret' });
+    for (const ch of Q) { if (id !== run) return; dq.textContent += ch; dq.append(caret); await sleep(32); }
+    caret.remove(); await sleep(300);
+    dw.classList.add('on'); requestAnimationFrame(() => $('.wait__bar i').style.width = '100%');
+    await sleep(2500); if (id !== run) return;
+    dw.classList.remove('on');
+    for (let i = 0; i < ps.length; i++) { ps[i].classList.add('on'); await sleep(350); cites[i].classList.add('on'); await sleep(700); }
+    meta.classList.add('on');
+  }
+  // Marcador ↔ cita
+  $$('#da .mk').forEach(b => {
+    const c = $('#c' + b.dataset.c);
+    const on = v => { b.classList.toggle('hl', v); c.classList.toggle('hl', v); };
+    b.addEventListener('mouseenter', () => on(true)); b.addEventListener('mouseleave', () => on(false));
+    b.addEventListener('focus', () => on(true)); b.addEventListener('blur', () => on(false));
+    b.addEventListener('click', () => c.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' }));
+  });
+  $('#replay').addEventListener('click', demo);
+  new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { demo(); io.disconnect(); } }, { threshold: .3 }).observe($('#demo'));
+
+  // ---------- Pestañas ----------
+  const tabs = $$('[role=tab]');
+  const select = t => {
+    tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; $('#' + x.getAttribute('aria-controls')).hidden = !on; });
+    if (hasGsap) gsap.from('#' + t.getAttribute('aria-controls') + ' > *', { y: 16, opacity: 0, duration: .5, stagger: .08, ease: 'power3.out' });
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t));
+    t.addEventListener('keydown', e => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
+      const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); select(n);
+    });
+  });
+
+  // ---------- Con / sin sustento ----------
+  $$('.switch button').forEach(b => b.addEventListener('click', () => {
+    $$('.switch button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const ok = b.dataset.r === 'ok'; $('#rok').hidden = !ok; $('#rno').hidden = ok;
+    if (hasGsap) gsap.from((ok ? '#rok' : '#rno') + ' > *', { y: 12, opacity: 0, duration: .45, stagger: .08, ease: 'power3.out' });
+  }));
+
+  // Brillo que sigue al cursor en las tarjetas de confianza
+  $$('.trust > div').forEach(el => el.addEventListener('pointermove', e => {
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }));
+
+  // ---------- Anatomía (estado estático sin GSAP) ----------
+  const layers = $$('.layer'), parts = $$('.part');
+  const GAP = innerWidth < 900 ? 46 : 64;
+  const setActive = i => { layers.forEach((l, k) => l.classList.toggle('act', k === i)); parts.forEach((p, k) => p.classList.toggle('act', k <= i)); };
+  if (!hasGsap) { layers.forEach((l, i) => l.style.transform = `translateZ(${i * GAP}px)`); setActive(4); $('#rail').style.height = 'calc(100% - 16px)'; return; }
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Entrada del hero
+  const title = $('#heroTitle');
+  title.setAttribute('aria-label', title.textContent);
+  title.querySelectorAll('*').forEach(n => n.setAttribute('aria-hidden', 'true'));
+  [...title.childNodes].forEach(n => {
+    const wrap = t => t.split(/(\s+)/).map(w => /^\s+$/.test(w) || !w ? w : `<span class="w" aria-hidden="true">${w}</span>`).join('');
+    if (n.nodeType === 3) { const s = document.createElement('span'); s.innerHTML = wrap(n.textContent); n.replaceWith(...s.childNodes); }
+    else n.innerHTML = wrap(n.textContent);
+  });
+  gsap.timeline({ defaults: { ease: 'power4.out' } })
+    .from('.hero .eyebrow', { opacity: 0, y: 10, duration: .6 })
+    .from('#heroTitle .w', { yPercent: 110, opacity: 0, rotate: 4, duration: 1, stagger: .06 }, '-=.3')
+    .from('.hero__side > *', { opacity: 0, y: 20, duration: .8, stagger: .1 }, '-=.7')
+    .from('#frame', { opacity: 0, y: 80, duration: 1.2 }, '-=.6');
+
+  // La captura se endereza al bajar
+  gsap.fromTo('#frame', { rotateX: 22, scale: .92 }, { rotateX: 0, scale: 1, ease: 'none',
+    scrollTrigger: { trigger: '.stage', start: 'top 85%', end: 'top 20%', scrub: true } });
+
+  // Anatomía: capas que se separan mientras la sección está fija
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 900px)', () => {
+    gsap.set(layers, { z: 0 });
+    const tl = gsap.timeline({ scrollTrigger: { trigger: '#anatPin', start: 'top top', end: '+=2200', scrub: .6, pin: true,
+      onUpdate: s => setActive(Math.min(4, Math.floor(s.progress * 5.2))) } });
+    tl.to('#stack', { rotateZ: -28, rotateX: 54, duration: 5, ease: 'none' }, 0);
+    layers.forEach((l, i) => tl.to(l, { z: i * GAP, duration: 1, ease: 'power2.out' }, i * .8));
+    tl.to('#rail', { height: 'calc(100% - 16px)', duration: 5, ease: 'none' }, 0);
+  });
+  mm.add('(max-width: 899px)', () => {
+    gsap.set(layers, { z: 0 });
+    gsap.to(layers, { z: i => i * GAP, stagger: .1, duration: 1.2, ease: 'power3.out',
+      scrollTrigger: { trigger: '.scene', start: 'top 70%' } });
+    setActive(4); gsap.set('#rail', { height: 'calc(100% - 16px)' });
+  });
+
+  // Línea de pasos que se dibuja
+  gsap.fromTo('.steps__line i', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '#steps', start: 'top 75%', end: 'top 35%', scrub: true } });
+  gsap.from('.step', { y: 40, opacity: 0, stagger: .15, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: '#steps', start: 'top 75%' } });
+
+  // Entradas genéricas
+  $$('.section .eyebrow, .section .h2, .trust > div, .plan, .phone').forEach(el =>
+    gsap.from(el, { y: 32, opacity: 0, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
+})();
+</script>
+</body>
+</html>

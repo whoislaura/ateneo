@@ -16,7 +16,8 @@ En desarrollo Vite redirige `/api` a `http://127.0.0.1:8000`; en producción lo 
 ## Sesión (CU-00, AT-20)
 
 - Login con correo y contraseña (`POST /auth/login`). Ante cualquier 401/422 se muestra el mismo mensaje genérico, «Correo o contraseña incorrectos.», sin distinguir el motivo; un 429 muestra el mensaje del backend (cuántos minutos esperar) y otros fallos «No se pudo iniciar sesión».
-- **Token:** en memoria (variable del módulo `api.ts`) con copia en `sessionStorage` (`ateneo.token`). Así sobrevive a recargar la pestaña, desaparece al cerrarla y no se comparte entre pestañas; no se usa `localStorage` para no dejar tokens persistentes en el equipo, frecuente en ordenadores compartidos de la facultad. Cualquier script inyectado (XSS) podría leerlo igual que si estuviera solo en memoria; la mitigación es no insertar HTML sin escapar (React escapa por defecto) y la caducidad de 8 h del backend. Nunca se registra en consola.
+- **Token:** en memoria (variable del módulo `api.ts`) con copia en `sessionStorage` (`ateneo.token`). Así sobrevive a recargar la pestaña, desaparece al cerrarla y no se comparte entre pestañas; no se usa `localStorage` para guardar tokens persistentes en el equipo, frecuente en ordenadores compartidos de la facultad. Cualquier script inyectado (XSS) podría leerlo igual que si estuviera solo en memoria; la mitigación es no insertar HTML sin escapar (React escapa por defecto) y la caducidad de 8 h del backend. Nunca se registra en consola.
+- **Aviso de cookies:** se muestra hasta aceptarlo. La preferencia se guarda en `localStorage` (`ateneo.cookie-notice`); no contiene el token ni se envía al servidor. El frontend no incorpora cookies de analítica ni publicidad. El servidor o la infraestructura pueden añadir cookies técnicas según el despliegue; ver `/cookies`.
 - Al arrancar con un token guardado se llama a `GET /auth/me`; mientras tanto se muestra «Comprobando la sesión…». Si falla, se vuelve al login.
 - «Cerrar sesión» llama a `POST /auth/logout` y descarta el token aunque la llamada falle.
 - La cabecera muestra el nombre y el rol: `student` → Estudiante, `teacher` → Profesor, `admin` → Administrador.
@@ -26,8 +27,12 @@ En desarrollo Vite redirige `/api` a `http://127.0.0.1:8000`; en producción lo 
 
 | Ruta | Pantalla | Caso de uso |
 |---|---|---|
+| `/` | Landing pública; con sesión activa redirige a la primera pantalla permitida | Presentación |
 | `/login` | Correo y contraseña | CU-00 |
-| `/` | Redirige a la primera pantalla permitida del rol (el Panel para el administrador) | — |
+| `/legal` | Aviso legal | Información |
+| `/terminos` | Términos y condiciones | Información |
+| `/privacidad` | Privacidad | Información |
+| `/cookies` | Cookies y almacenamiento | Información |
 | `/dashboard` | Panel de administración con pestañas (`?tab=`) | Admin |
 | `/consulta` | Chat con memoria: conversaciones, hilo de burbujas y citas (`?c=ID` abre una conversación) | CU-01, CU-05 |
 | `/generacion` | Resumen, esquema, cuadro o diagrama de texto | CU-02, CU-05 |
@@ -36,7 +41,11 @@ En desarrollo Vite redirige `/api` a `http://127.0.0.1:8000`; en producción lo 
 | `/examen` | Configurar, responder y corregir examen | CU-06 |
 | `/feedback` | Valorar, reportar error o sugerir mejora | CU-10 |
 
-Sin sesión (o con la sesión caducada), cualquier ruta redirige a `/login` y, al entrar, vuelve a la ruta pedida (incluida la query string). Con un rol sin permiso se muestra «Acceso no permitido». Nginx ya devuelve `index.html` para rutas del cliente (`try_files … /index.html`).
+Sin sesión, la landing y las cuatro páginas legales son públicas; las rutas de la aplicación redirigen a `/login` y, al entrar, vuelven a la ruta pedida (incluida la query string). Con sesión activa, `/` redirige a la primera pantalla permitida del rol (Panel para administrador). Con un rol sin permiso se muestra «Acceso no permitido». Nginx ya devuelve `index.html` para rutas del cliente (`try_files … /index.html`).
+
+## Landing y páginas legales
+
+La landing pública está implementada en `Landing` dentro de `frontend/src/App.tsx`, con estilos propios en `frontend/src/style.css`. Incluye una secuencia de cinco etapas que avanza con el scroll en escritorio y conserva el flujo normal en móvil. El aviso legal, términos, privacidad y cookies usan el componente `LegalDocument`; los textos son informativos y genéricos, pendientes de revisión institucional.
 
 ## Roles y pantallas
 

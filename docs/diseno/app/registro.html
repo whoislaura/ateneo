@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="../logo/a-simbolo-color.svg">
+<title>LexIA — crear cuenta</title><link rel="stylesheet" href="lexia.css">
+<style>fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:14px}legend{font-weight:600;font-size:18px;margin-bottom:4px}
+.step{font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--v-600)}</style></head>
+<body>
+<div class="auth">
+  <section class="auth__side dark">
+    <div class="glow"></div><div class="grid-bg"></div>
+    <a class="logo" href="../landing/index.html" style="color:#fff"><img src="../logo/a-horizontal-oscuro.svg" alt="LexIA" height="36" style="height:36px;width:auto;display:block"></a>
+    <div>
+      <p class="eyebrow">/ Crear cuenta</p>
+      <h1>Cuéntenos de su negocio <span class="accent">una sola vez.</span></h1>
+    </div>
+    <ol class="steps-v hide-m">
+      <li class="on"><b>1</b><div>Sus datos<small>Acceso a la cuenta</small></div></li>
+      <li><b>2</b><div>Su negocio<small>Tipo, provincia y actividad</small></div></li>
+      <li><b>3</b><div>Listo para preguntar<small>Las respuestas se ajustan a su caso</small></div></li>
+    </ol>
+    <div class="legal legal--dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Orientación informativa; no sustituye el criterio de un abogado o contador.</div>
+  </section>
+  <section class="auth__form">
+    <form onsubmit="event.preventDefault();location.href='inicio.html'">
+      <div><span class="step">Paso 1 de 2</span><h2 style="margin-top:6px">Crear cuenta</h2></div>
+      <fieldset>
+        <legend>Sus datos</legend>
+        <div class="field"><label for="n">Nombre y apellidos</label><input class="input" id="n" autocomplete="name"></div>
+        <div class="field"><label for="u">Correo electrónico o teléfono</label><input class="input" id="u" autocomplete="username" placeholder="nombre@negocio.cu"></div>
+        <div class="field"><label for="p">Contraseña</label><input class="input" id="p" type="password" autocomplete="new-password" value="ejemplo-clave">
+          <div class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></div><small class="muted">Seguridad media: añada números o símbolos.</small></div>
+      </fieldset>
+      <fieldset>
+        <legend>Su negocio</legend>
+        <div class="field"><span style="font-weight:500;font-size:14px">Tipo de actor económico</span>
+          <div class="chips" role="group" aria-label="Tipo de actor económico">
+            <button type="button" class="chip" aria-pressed="true">MIPYME privada</button>
+            <button type="button" class="chip" aria-pressed="false">Trabajador por cuenta propia</button>
+            <button type="button" class="chip" aria-pressed="false">Cooperativa no agropecuaria</button>
+            <button type="button" class="chip" aria-pressed="false">Asesor o contador</button>
+          </div></div>
+        <div class="row2">
+          <div class="field"><label for="pr">Provincia</label><select class="input" id="pr"><option>La Habana</option><option>Pinar del Río</option><option>Artemisa</option><option>Mayabeque</option><option>Matanzas</option><option>Villa Clara</option><option>Cienfuegos</option><option>Sancti Spíritus</option><option>Ciego de Ávila</option><option>Camagüey</option><option>Las Tunas</option><option>Holguín</option><option>Granma</option><option>Santiago de Cuba</option><option>Guantánamo</option><option>Isla de la Juventud</option></select></div>
+          <div class="field"><label for="a">Actividad principal</label><input class="input" id="a" placeholder="Elaboración de dulces"></div>
+        </div>
+        <p class="muted" style="font-size:13px">Estos datos solo se usan para adaptar las respuestas.</p>
+      </fieldset>
+      <label class="check"><input type="checkbox">Acepto los términos de uso y entiendo que LexIA ofrece orientación informativa.</label>
+      <button class="btn btn--primary btn--block" type="submit">Crear cuenta</button>
+      <p style="text-align:center;font-size:14px" class="muted">¿Ya tiene cuenta? <a href="login.html" style="color:var(--v-700);font-weight:600">Iniciar sesión</a></p>
+    </form>
+  </section>
+</div>
+<script>document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c)))</script>
+</body></html>

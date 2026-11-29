@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="../logo/a-simbolo-color.svg">
+<title>LexIA — iniciar sesión</title><link rel="stylesheet" href="lexia.css">
+<style>.demo-cite{background:rgba(255,255,255,.04);border:1px solid var(--line-dark);border-radius:14px;padding:16px;max-width:420px}
+.demo-cite blockquote{margin:10px 0 0;padding-left:10px;border-left:3px solid var(--mint);font:15px/1.55 var(--serif);color:var(--ink-300)}
+.pw{position:relative}.pw button{position:absolute;right:6px;top:4px;height:40px;border:0;background:none;color:var(--v-700);font-size:13px;font-weight:600;padding:0 10px}</style></head>
+<body>
+<div class="auth">
+  <section class="auth__side dark">
+    <div class="glow"></div><div class="grid-bg"></div>
+    <a class="logo" href="../landing/index.html" style="color:#fff"><img src="../logo/a-horizontal-oscuro.svg" alt="LexIA" height="36" style="height:36px;width:auto;display:block"></a>
+    <div>
+      <p class="eyebrow">/ Bienvenido de nuevo</p>
+      <h1>Sus consultas y guías <span class="accent">le esperan.</span></h1>
+    </div>
+    <div class="demo-cite hide-m" aria-hidden="true">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="color:#fff;font-size:14px">Res. 166/2024 MINCEX, art. X</b><span class="tag tag--ok">Vigente</span></div>
+      <blockquote>«Las formas de gestión no estatal realizan sus operaciones de importación por medio de las entidades autorizadas…»</blockquote>
+      <p class="mono muted" style="font-size:11px;margin-top:10px">EJEMPLO ILUSTRATIVO</p>
+    </div>
+    <ul class="ticks"><li>Sin cita no hay respuesta</li><li>Solo normas vigentes</li><li>Funciona con poca conexión</li></ul>
+    <div class="legal legal--dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Orientación informativa; no sustituye el criterio de un abogado o contador.</div>
+  </section>
+  <section class="auth__form">
+    <form onsubmit="event.preventDefault();location.href='inicio.html'">
+      <div><h2>Iniciar sesión</h2><p class="muted" style="margin-top:6px">Entre con el correo o el teléfono de su cuenta.</p></div>
+      <div class="field"><label for="u">Correo electrónico o teléfono</label><input class="input" id="u" autocomplete="username" placeholder="nombre@negocio.cu"></div>
+      <div class="field"><div style="display:flex;justify-content:space-between"><label for="p">Contraseña</label><a href="#" style="font-size:14px;color:var(--v-700);font-weight:500">¿Olvidó su contraseña?</a></div>
+        <div class="pw"><input class="input" id="p" type="password" autocomplete="current-password"><button type="button" onclick="const i=p;i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'Mostrar':'Ocultar'">Mostrar</button></div></div>
+      <label class="check"><input type="checkbox" checked>Mantener la sesión en este dispositivo</label>
+      <button class="btn btn--primary btn--block" type="submit">Entrar</button>
+      <div class="sep">¿Aún no tiene cuenta?</div>
+      <a class="btn btn--line btn--block" href="registro.html">Crear cuenta</a>
+    </form>
+  </section>
+</div>
+</body></html>
