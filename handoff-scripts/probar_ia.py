@@ -23,7 +23,10 @@ def call(path, body=None, token=None, timeout=150):
             return r.status, json.loads(raw) if raw else None
     except HTTPError as e:
         raw = e.read()
-        return e.code, json.loads(raw) if raw else {"error": {"code": "?", "message": raw[:200]}}
+        try:
+            return e.code, json.loads(raw)
+        except ValueError:  # Render devuelve HTML (502/503) mientras despierta la API
+            return e.code, {"error": {"code": "?", "message": raw[:200].decode("utf-8", "replace")}}
 
 
 email = input("Correo (profe o estudiante): ").strip()

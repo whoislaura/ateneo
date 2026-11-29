@@ -148,6 +148,9 @@ function ReturnToIntended({ allowed }: { allowed: typeof screens }) {
   return <Navigate to={intendedPath(from, allowed.map((screen) => screen.path))} replace />
 }
 
+// Mismo corte que `.landing-anatomy-pin` en style.css (sticky solo por encima de 900px).
+const PINNED_ANATOMY = '(min-width: 901px)'
+
 function Landing() {
   const [activeLayer, setActiveLayer] = useState(0)
   const anatomyRef = useRef<HTMLElement>(null)
@@ -160,6 +163,15 @@ function Landing() {
   ]
   const currentLayer = anatomyLayers[activeLayer]
 
+  // En escritorio la etapa la marca el scroll: el clic desplaza hasta ella en vez de fijarla.
+  function selectLayer(index: number) {
+    const section = anatomyRef.current
+    const distance = section ? section.offsetHeight - window.innerHeight : 0
+    if (!section || !matchMedia(PINNED_ANATOMY).matches || distance <= 0) return setActiveLayer(index)
+    const top = window.scrollY + section.getBoundingClientRect().top
+    window.scrollTo({ top: top + distance * (index + 0.5) / anatomyLayers.length })
+  }
+
   useEffect(() => {
     const section = anatomyRef.current
     if (!section) return
@@ -168,6 +180,7 @@ function Landing() {
     const updateFromScroll = () => {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
+        if (!matchMedia(PINNED_ANATOMY).matches) return // en móvil no hay fijado: manda el clic
         const distance = section.offsetHeight - window.innerHeight
         const progress = distance > 0 ? Math.min(1, Math.max(0, -section.getBoundingClientRect().top / distance)) : 0
         const nextLayer = Math.min(anatomyLayers.length - 1, Math.floor(progress * anatomyLayers.length))
@@ -262,7 +275,7 @@ function Landing() {
                         type="button"
                         aria-label={`Etapa ${index + 1}: ${layer.title}`}
                         aria-pressed={activeLayer === index}
-                        onClick={() => setActiveLayer(index)}
+                        onClick={() => selectLayer(index)}
                       >
                         <span className="anatomy-sheet-head"><b>0{index + 1}</b><span>{layer.title}</span><i /></span>
                         <span className="anatomy-sheet-lines"><i /><i /><i /><i /></span>
@@ -280,7 +293,7 @@ function Landing() {
                 <ol className="anatomy-steps">
                   {anatomyLayers.map((layer, index) => (
                     <li key={layer.title} data-anatomy-step className={activeLayer === index ? 'is-active' : ''}>
-                      <button type="button" aria-pressed={activeLayer === index} onClick={() => setActiveLayer(index)}>
+                      <button type="button" aria-pressed={activeLayer === index} onClick={() => selectLayer(index)}>
                         <span className="anatomy-step-index">0{index + 1}</span>
                         <span className="anatomy-step-copy"><strong>{layer.heading}</strong><small>{layer.body}</small></span>
                         <Icon><path d="m9 18 6-6-6-6" /></Icon>
