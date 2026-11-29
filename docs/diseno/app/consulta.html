@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="../logo/a-simbolo-color.svg">
+<title>LexIA — consulta</title><link rel="stylesheet" href="lexia.css">
+<style>
+.conv{display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start}
+.thread{display:flex;flex-direction:column;gap:16px;min-width:0}
+.bubble{align-self:flex-end;max-width:80%;background:var(--v-600);color:#fff;padding:12px 16px;border-radius:18px 18px 4px 18px}
+.answer{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}
+.answer p{margin:0 0 14px;font-size:17px;line-height:1.6}
+.answer__foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-500)}
+.answer__foot button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:500 12px var(--sans);text-transform:none;letter-spacing:0;color:var(--ink-700);min-height:36px}
+.sources{position:sticky;top:24px;display:flex;flex-direction:column;gap:12px}
+.sources h2{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-500)}
+.wait{border:1px solid var(--line);background:var(--v-50);border-radius:16px;padding:16px 18px}
+.wait__bar{height:3px;border-radius:2px;background:var(--v-100);overflow:hidden;margin-bottom:12px;position:relative}
+.wait__bar i{position:absolute;inset:0 auto 0 0;width:35%;background:var(--v-600);border-radius:2px;animation:ind 1.6s var(--ease) infinite}
+@keyframes ind{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+.wait b{display:block}.wait small{color:var(--ink-500)}
+.composer{position:sticky;bottom:16px}
+@media (max-width:1100px){.conv{grid-template-columns:1fr}.sources{position:static}}
+@media (max-width:900px){.composer{bottom:84px}.bubble{max-width:92%}.answer{padding:18px}.answer p{font-size:16px}}
+</style></head>
+<body data-page="consulta">
+<div class="shell"><div class="main">
+<main class="page">
+  <div class="page-head"><div><p class="eyebrow">/ Consulta</p><h1>Importación como MIPYME</h1></div>
+    <span class="ref">Fecha de referencia · 25/11/2026 <span class="tag tag--ilus" style="padding:3px 6px">Ejemplo</span></span></div>
+  <div class="conv">
+    <div class="thread">
+      <div class="bubble">¿Puedo importar mercancías directamente siendo MIPYME?</div>
+      <article class="answer" aria-label="Respuesta de LexIA">
+        <p>No de forma directa: las formas de gestión no estatal importan por medio de una entidad autorizada para el comercio exterior, con la que firman un contrato.<a class="mk" href="#c1" data-c="1">1</a></p>
+        <p>La relación con esa entidad se formaliza en un contrato que fija las condiciones de la operación.<a class="mk" href="#c2" data-c="2">2</a></p>
+        <p>Antes de contratar, conviene tener al día la inscripción de la MIPYME y comprobar que la mercancía corresponde a su objeto social.<a class="mk" href="#c3" data-c="3">3</a></p>
+        <div class="answer__foot"><span>3 artículos citados · 1 con cambios</span><span style="display:flex;gap:8px"><button type="button">Copiar</button><button type="button">¿Le fue útil?</button></span></div>
+      </article>
+      <div class="legal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Orientación informativa; no sustituye el criterio de un abogado o contador.</div>
+
+      <div class="bubble">¿Y si quiero exportar?</div>
+      <div class="wait" role="status"><div class="wait__bar"><i></i></div><b>Buscando en las normas vigentes…</b><small>Puede tardar alrededor de un minuto. No cierre la aplicación.</small></div>
+
+      <form class="ask composer" onsubmit="event.preventDefault()"><textarea aria-label="Su pregunta" placeholder="Escriba otra pregunta…" style="min-height:24px"></textarea><button class="send" aria-label="Preguntar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+    </div>
+
+    <aside class="sources" aria-label="Fuentes citadas">
+      <h2>Fuentes citadas (3)</h2>
+      <details class="cite cite--mod" id="c1" open>
+        <summary><span class="cite__sum">[1] Res. 166/2024 MINCEX, art. X<span><span class="tag tag--mod">Modificado</span></span></span></summary>
+        <div class="cite__id">resolucion-166-2024-mincex:art-X</div>
+        <blockquote>«Las formas de gestión no estatal realizan sus operaciones de importación por medio de las entidades autorizadas…»</blockquote>
+        <div class="cite__warn">Este artículo tiene una modificación posterior. Revise también la norma que lo modifica.</div>
+        <div class="cite__g"><span>Gaceta Oficial (ejemplo)</span><a href="#">Texto completo</a></div>
+      </details>
+      <details class="cite" id="c2">
+        <summary><span class="cite__sum">[2] Res. 166/2024 MINCEX, art. Y<span><span class="tag tag--ok">Vigente</span></span></span></summary>
+        <div class="cite__id">resolucion-166-2024-mincex:art-Y</div>
+        <blockquote>«Texto literal del artículo, tal como aparece en la Gaceta…»</blockquote>
+        <div class="cite__g"><span>Gaceta Oficial (ejemplo)</span><a href="#">Texto completo</a></div>
+      </details>
+      <details class="cite" id="c3">
+        <summary><span class="cite__sum">[3] Decreto-Ley 88/2024, art. Z<span><span class="tag tag--ok">Vigente</span></span></span></summary>
+        <div class="cite__id">decreto-ley-88-2024:art-Z</div>
+        <blockquote>«Texto literal del artículo, tal como aparece en la Gaceta…»</blockquote>
+        <div class="cite__g"><span>Gaceta Oficial (ejemplo)</span><a href="#">Texto completo</a></div>
+      </details>
+      <details class="cite cite--der">
+        <summary><span class="cite__sum">Ejemplo de cita derogada<span><span class="tag tag--der">Derogado</span></span></span></summary>
+        <div class="cite__id">norma-ejemplo:art-N</div>
+        <blockquote>«Texto del artículo derogado…»</blockquote>
+        <div class="cite__warn">Derogado desde la fecha indicada en la norma que lo deroga. No se usa para responder; se muestra solo si usted consulta a una fecha anterior.</div>
+      </details>
+    </aside>
+  </div>
+</main>
+</div></div>
+<script src="shell.js"></script>
+<script>
+document.querySelectorAll('.mk').forEach(m=>{const c=document.getElementById('c'+m.dataset.c);
+  m.addEventListener('mouseenter',()=>c.classList.add('hl'));m.addEventListener('mouseleave',()=>c.classList.remove('hl'));
+  m.addEventListener('click',()=>{c.open=true})});
+</script>
+</body></html>
