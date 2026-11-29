@@ -99,7 +99,7 @@ def test_vector_neighbours_need_a_shared_term_or_a_close_distance(monkeypatch):
             "sesión",
             "¿Qué conserva la biblioteca?",
             vector.fake_embedder,
-            {"year": 1, "subject": None, "topic": None, "limit": 5},
+            {"year": 1, "subject": None, "topic": None, "limit": 60},
         )
     ]
     monkeypatch.setenv("ATENEO_MAX_DISTANCE", "3")
