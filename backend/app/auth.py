@@ -35,6 +35,8 @@ from app.models import AuthSession, Role, User
 TOKEN_TTL = timedelta(seconds=int(os.environ.get("ATENEO_TOKEN_TTL_SECONDS", 8 * 3600)))
 # scrypt: 32 MiB por hash. Los parámetros viajan en el hash, así que pueden subirse sin migrar.
 SCRYPT = {"n": 2**15, "r": 8, "p": 1}
+# Hashes simultáneos: sin tope, 20 logins a la vez pasan de 500 MB (lo que tiene Render gratuito).
+SCRYPT_SLOTS = threading.BoundedSemaphore(4)
 MIN_PASSWORD = 8
 # Intentos fallidos de login por cuenta y por IP dentro de una ventana fija.
 LOGIN_MAX_ATTEMPTS = int(os.environ.get("ATENEO_LOGIN_MAX_ATTEMPTS", 5))
@@ -55,7 +57,10 @@ def _b64(data: bytes) -> str:
 
 
 def _scrypt(password: str, salt: bytes, n: int, r: int, p: int) -> bytes:
-    return hashlib.scrypt(password.encode(), salt=salt, n=n, r=r, p=p, maxmem=64 * 2**20, dklen=32)
+    with SCRYPT_SLOTS:
+        return hashlib.scrypt(
+            password.encode(), salt=salt, n=n, r=r, p=p, maxmem=64 * 2**20, dklen=32
+        )
 
 
 def hash_password(password: str) -> str:
