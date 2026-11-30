@@ -18,6 +18,7 @@ const difficultyLabels = { easy: 'Baja', medium: 'Media', hard: 'Alta' } as cons
 const examKinds: ExamKind[] = ['multiple_choice', 'true_false', 'development', 'case']
 
 export function Examen() {
+  const [selectedYear, setSelectedYear] = useState('1')
   const [exams, setExams] = useState<Exam[]>([])
   const [exam, setExam] = useState<Exam | null>(null)
   const [answers, setAnswers] = useState<ExamAnswer[]>([])
@@ -162,15 +163,15 @@ export function Examen() {
           <legend>Configurar examen</legend>
           <div className="fields">
             <label>Año
-              <select name="year">
+              <select name="year" value={selectedYear} onChange={(e) => setSelectedYear(e.target.value)}>
                 {[1, 2, 3, 4].map((year) => <option key={year} value={year}>{year}.º año</option>)}
               </select>
             </label>
             <label>Asignatura
-              <input name="subject" list="exam-subjects" required maxLength={200} />
+              <input key={selectedYear} name="subject" list="exam-subjects" required maxLength={200} />
             </label>
-            <CorpusOptions subjectsId="exam-subjects" />
-            <label>Tema <input name="topic" maxLength={200} /></label>
+            <CorpusOptions year={selectedYear} subjectsId="exam-subjects" />
+            <label>Tema <input key={selectedYear} name="topic" maxLength={200} /></label>
             <label>Cantidad de preguntas
               <input name="question_count" type="number" min={1} max={20} defaultValue={2} required />
             </label>
