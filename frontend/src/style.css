@@ -745,7 +745,6 @@ td.wrap { min-width: 16rem; overflow-wrap: anywhere; }
 .anatomy-axis-one { top: 20px; left: 18px; }
 .anatomy-axis-two { right: 18px; bottom: 22px; transform: rotate(180deg); }
 .anatomy-visual-foot { justify-content: flex-start; min-height: 40px; border-top: 1px solid rgb(224 232 241 / .14); }
-.anatomy-hint-tap { display: none; }
 .anatomy-live-dot { width: 6px; height: 6px; margin-left: auto; border-radius: 50%; background: #78c5a1; box-shadow: 0 0 0 4px rgb(120 197 161 / .13); }
 .anatomy-explainer { min-width: 0; }
 .anatomy-steps { position: relative; display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
@@ -852,8 +851,6 @@ td.wrap { min-width: 16rem; overflow-wrap: anywhere; }
   .landing-demo-content { padding: 20px 18px 17px; }
   .landing-anatomy { height: auto; min-height: 0; padding: 90px 24px 96px; }
   .landing-anatomy-pin { position: static; min-height: 0; padding: 0; }
-  .anatomy-hint-scroll { display: none; }
-  .anatomy-hint-tap { display: inline; }
   .landing-anatomy-grid { gap: 42px; }
   .anatomy-scene { min-height: 330px; }
   .anatomy-stack { transform: rotateX(56deg) rotateZ(-35deg) scale(.72); }

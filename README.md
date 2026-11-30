@@ -133,6 +133,7 @@ Para apuntar a otro repositorio, rama o URL, usa `ATENEO_DEPLOY_REPO`, `ATENEO_D
 
 | Documento | Contenido |
 |---|---|
+| [Presentación técnica](docs/ponencia.md) | Qué resuelve Ateneo, cómo construye y verifica cada respuesta, calidad y limitaciones (para ponencias) |
 | [Alcance](docs/scope.md) | MVP, casos de uso y cobertura |
 | [Arquitectura](docs/architecture.md) | Componentes y decisiones |
 | [Contrato API](docs/api-contract.md) | Endpoints, roles y formato de errores |

@@ -106,6 +106,7 @@ LINK_TERMS = 12  # máximo de términos de contenido de una oración sin marca
 MODES = ("breve", "desarrollada", "chat")
 
 Provider = Callable[[str, str], str]
+CANDIDATES_PER_SLOT = 20
 
 
 def trim_history(history: list[tuple[str, str]]) -> list[tuple[str, str]]:
@@ -271,7 +272,7 @@ def retrieve(
         # Se acepta un vecino si comparte un término con la pregunta o está muy cerca.
         wanted, threshold = set(terms), vector.max_distance()
         # Se piden vecinos de sobra: el relevante puede quedar tras `limit` vecinos sin términos.
-        wide = filters | {"limit": index.MAX_LIMIT}
+        wide = filters | {"limit": min(limit * CANDIDATES_PER_SLOT, index.MAX_LIMIT)}
         neighbours = [
             p
             for p in vector.search(source, question, embedder, **wide)
