@@ -11,6 +11,7 @@ export function Generacion() {
   const [answer, setAnswer] = useState<Answer | null>(null)
   const [error, setError] = useState('')
   const [selected, setSelected] = useState<number | null>(null)
+  const [selectedYear, setSelectedYear] = useState('')
   const [subject, setSubject] = useState('')
   const focusRef = useRef<HTMLElement>(null)
 
@@ -59,7 +60,10 @@ export function Generacion() {
         <div className="fields">
           <label>
             Año
-            <select name="year" defaultValue="">
+            <select name="year" value={selectedYear} onChange={(e) => {
+              setSelectedYear(e.target.value)
+              setSubject('')
+            }}>
               <option value="">Todos</option>
               {[1, 2, 3, 4].map((value) => <option key={value} value={value}>{value}.º año</option>)}
             </select>
@@ -70,10 +74,10 @@ export function Generacion() {
           </label>
           <label>
             Tema
-            <input name="topic" list="gen-temas" maxLength={200} />
+            <input key={selectedYear} name="topic" list="gen-temas" maxLength={200} />
           </label>
         </div>
-        <CorpusOptions subjectsId="gen-asignaturas" topicsId="gen-temas" subject={subject} />
+        <CorpusOptions year={selectedYear} subjectsId="gen-asignaturas" topicsId="gen-temas" subject={subject} />
         <label>
           Contenido a sintetizar (tema o pregunta)
           <textarea
