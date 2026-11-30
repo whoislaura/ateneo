@@ -1,5 +1,7 @@
 """CU-00 sin PostgreSQL: usuarios y sesiones en SQLite en memoria vía dependency_overrides."""
 
+import threading
+import time
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -304,3 +306,26 @@ def test_client_ip(monkeypatch, hops, forwarded, expected):
     headers = [(b"x-forwarded-for", forwarded.encode())] if forwarded else []
     request = Request({"type": "http", "headers": headers, "client": ("testclient", 50000)})
     assert auth.client_ip(request) == expected
+
+
+def test_scrypt_runs_at_most_four_hashes_at_once(monkeypatch):
+    inside = peak = 0
+    lock = threading.Lock()
+
+    def slow_scrypt(*args, **kwargs):
+        nonlocal inside, peak
+        with lock:
+            inside += 1
+            peak = max(peak, inside)
+        time.sleep(0.05)
+        with lock:
+            inside -= 1
+        return b"x" * 32
+
+    monkeypatch.setattr(auth.hashlib, "scrypt", slow_scrypt)
+    threads = [threading.Thread(target=auth.hash_password, args=(PASSWORD,)) for _ in range(10)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert peak == 4
