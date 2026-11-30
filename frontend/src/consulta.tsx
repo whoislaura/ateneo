@@ -26,6 +26,7 @@ export function Consulta() {
   const [loading, setLoading] = useState(false)
   const [thinking, setThinking] = useState(false)
   const [selected, setSelected] = useState<{ key: string; position: number } | null>(null)
+  const [selectedYear, setSelectedYear] = useState('')
   const [subject, setSubject] = useState('')
   const [mode, setMode] = useState<NonNullable<TurnRequest['mode']>>('chat')
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -201,7 +202,10 @@ export function Consulta() {
               <div className="fields">
                 <label>
                   Año
-                  <select name="year" defaultValue="">
+                  <select name="year" value={selectedYear} onChange={(e) => {
+                    setSelectedYear(e.target.value)
+                    setSubject('')
+                  }}>
                     <option value="">Todos</option>
                     {[1, 2, 3, 4].map((value) => <option key={value} value={value}>{value}.º año</option>)}
                   </select>
@@ -212,10 +216,10 @@ export function Consulta() {
                 </label>
                 <label>
                   Tema
-                  <input name="topic" list="temas" maxLength={200} />
+                  <input key={selectedYear} name="topic" list="temas" maxLength={200} />
                 </label>
               </div>
-              <CorpusOptions subjectsId="asignaturas" topicsId="temas" subject={subject} />
+              <CorpusOptions year={selectedYear} subjectsId="asignaturas" topicsId="temas" subject={subject} />
             </details>
             <fieldset className="options" aria-describedby="modo-ayuda">
               <legend>Tipo de respuesta</legend>
