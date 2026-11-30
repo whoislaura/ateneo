@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { api, type CorpusDocument } from './api'
 
-export function CorpusOptions({ subjectsId, topicsId, subject = '' }: {
+export function CorpusOptions({ year, subjectsId, topicsId, subject = '' }: {
+  year: string
   subjectsId: string
   topicsId?: string
   subject?: string
@@ -18,9 +19,10 @@ export function CorpusOptions({ subjectsId, topicsId, subject = '' }: {
     return () => controller.abort()
   }, [])
 
-  const subjects = [...new Set(documents.map((doc) => doc.subject))].sort((a, b) => a.localeCompare(b, 'es'))
+  const available = year ? documents.filter((doc) => doc.year === Number(year)) : documents
+  const subjects = [...new Set(available.map((doc) => doc.subject))].sort((a, b) => a.localeCompare(b, 'es'))
   const key = (text: string) => text.trim().normalize('NFC').toLocaleLowerCase('es')
-  const topics = [...new Set(documents.filter((doc) => !subject.trim() || key(doc.subject) === key(subject)).map((doc) => doc.topic))].sort((a, b) => a.localeCompare(b, 'es'))
+  const topics = [...new Set(available.filter((doc) => !subject.trim() || key(doc.subject) === key(subject)).map((doc) => doc.topic))].sort((a, b) => a.localeCompare(b, 'es'))
 
   return <>
     <datalist id={subjectsId}>{subjects.map((name) => <option key={name} value={name} />)}</datalist>
