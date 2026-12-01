@@ -173,7 +173,7 @@ def wait_health(base_url, attempts=8, timeout=60):
 def check_web(base_url):
     with opener.open(base_url, timeout=60) as response:
         assert response.status == 200
-        assert "Ateneo" in response.read().decode()
+        assert "IustitIA" in response.read().decode()
         assert response.headers["X-Content-Type-Options"] == "nosniff"
         assert response.headers["X-Frame-Options"] == "DENY"
 

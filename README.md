@@ -1,4 +1,4 @@
-# Ateneo
+# IustitIA
 
 **Asistente académico para la Licenciatura en Derecho de la Universidad de Pinar del Río.**
 Responde preguntas, genera material de estudio y crea exámenes de práctica usando **solo la bibliografía oficial**, siempre con la cita exacta del documento y la página de donde sale cada afirmación.
@@ -133,7 +133,7 @@ Para apuntar a otro repositorio, rama o URL, usa `ATENEO_DEPLOY_REPO`, `ATENEO_D
 
 | Documento | Contenido |
 |---|---|
-| [Presentación técnica](docs/ponencia.md) | Qué resuelve Ateneo, cómo construye y verifica cada respuesta, calidad y limitaciones (para ponencias) |
+| [Presentación técnica](docs/ponencia.md) | Qué resuelve IustitIA, cómo construye y verifica cada respuesta, calidad y limitaciones (para ponencias) |
 | [Alcance](docs/scope.md) | MVP, casos de uso y cobertura |
 | [Arquitectura](docs/architecture.md) | Componentes y decisiones |
 | [Contrato API](docs/api-contract.md) | Endpoints, roles y formato de errores |

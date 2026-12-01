@@ -66,12 +66,12 @@ La matriz sigue la tabla de endpoints del contrato (consulta, generación, histo
 ```
 +--------------------------------------------------------------+
 | [Saltar al contenido]                                        |
-| [icono] Ateneo                 (N) Nombre [Profesor] [Salir] |  ← barra superior fija
+| [icono] IustitIA                 (N) Nombre [Profesor] [Salir] |  ← barra superior fija
 +------------+-------------------------------------------------+
 | Consulta   | <main> contenido (máx. 1040 px, centrado)        |
 | Generación |   tarjetas (.card) con formularios y resultados  |
 | ...        |                                                 |
-| (lateral)  | [● Conexión disponible]          Proyecto Ateneo |
+| (lateral)  | [● Conexión disponible]          Proyecto IustitIA |
 +------------+-------------------------------------------------+
 ```
 
@@ -113,7 +113,7 @@ Los iconos son SVG en línea con `aria-hidden="true"` (`Icon` en `App.tsx`); el 
 + panel de marca (azul) ---------------+ + tarjeta ---------------------+
 | [icono]                               | | Iniciar sesión               |
 | DERECHO · UNIVERSIDAD DE PINAR DEL RÍO| | …formulario (abajo)…         |
-| Ateneo                                | |                              |
+| IustitIA                                | |                              |
 | Un espacio para consultar, …          | |                              |
 +---------------------------------------+ +------------------------------+
    (en pantallas estrechas el panel de marca queda encima)

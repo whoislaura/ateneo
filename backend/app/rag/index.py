@@ -74,7 +74,7 @@ def check_schema(connection: sqlite3.Connection, *, create: bool = False) -> Non
         return
     required = {"ateneo_meta", "documents", "pages", "chunks"}
     if not required <= tables:
-        raise IngestionError("El archivo no es un índice de muestra de Ateneo.")
+        raise IngestionError("El archivo no es un índice de muestra de IustitIA.")
     if connection.execute("SELECT schema_version FROM ateneo_meta").fetchall() != [(1,)]:
         raise IngestionError("Versión de índice incompatible; utiliza otro archivo de muestra.")
 

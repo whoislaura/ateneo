@@ -223,7 +223,7 @@ def build(exam: Exam, key: bool) -> bytes:
     buffer = io.BytesIO()
     title = f"{'Clave' if key else 'Examen'} {exam.id} · {exam.subject}"
     doc = SimpleDocTemplate(
-        buffer, pagesize=A4, title=title, author="Ateneo",
+        buffer, pagesize=A4, title=title, author="IustitIA",
         leftMargin=2 * cm, rightMargin=2 * cm, topMargin=1.8 * cm, bottomMargin=2 * cm,
     )  # fmt: skip
     story = header(exam, key)
