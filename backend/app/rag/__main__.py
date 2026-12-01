@@ -77,7 +77,9 @@ def ingest_index(path: Path, embedder: vector.Embedder) -> list[dict]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Ingestión e índice textual de muestra de IustitIA")
+    parser = argparse.ArgumentParser(
+        description="Ingestión e índice textual de muestra de IustitIA"
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     sample = commands.add_parser("sample", help="Generar PDFs ficticios y sus metadatos")
     sample.add_argument("--output", type=Path, required=True)
