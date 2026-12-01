@@ -12,7 +12,7 @@ def main():
     base_url = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8080").rstrip("/")
     with urlopen(base_url, timeout=10) as response:
         assert response.status == 200
-        assert "Ateneo" in response.read().decode()
+        assert "IustitIA" in response.read().decode()
         assert response.headers["X-Content-Type-Options"] == "nosniff"
         assert response.headers["X-Frame-Options"] == "DENY"
     with urlopen(f"{base_url}/api/v1/health", timeout=10) as response:

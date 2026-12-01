@@ -42,7 +42,7 @@ INSTRUCTIONS = {
     ),
 }
 
-SYSTEM_PROMPT = """Eres Ateneo, asistente académico de la Licenciatura en Derecho.
+SYSTEM_PROMPT = """Eres IustitIA, asistente académico de la Licenciatura en Derecho.
 Genera material de estudio en español usando únicamente los fragmentos del corpus que recibes.
 - No uses conocimiento externo ni supongas datos ausentes en los fragmentos.
 - Cada afirmación debe terminar con la marca del fragmento que la respalda, copiada de su \

@@ -109,7 +109,7 @@ export class ApiError extends Error {
 
 // El token vive en memoria y se copia en sessionStorage para sobrevivir a una recarga de la pestaña
 // (se borra al cerrarla y no se comparte entre pestañas). Ver docs/frontend.md.
-const TOKEN_KEY = 'ateneo.token'
+const TOKEN_KEY = 'IustitIA.token'
 let token: string | null = null
 try {
   token = sessionStorage.getItem(TOKEN_KEY)

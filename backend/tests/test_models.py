@@ -14,7 +14,7 @@ from app.rag.ingestion import ChunkSettings, DocumentMetadata, Page, chunk_page
 
 BACKEND = Path(__file__).resolve().parents[1]
 # Variable propia: la prueba crea y elimina todas las tablas de esa base.
-TEST_DATABASE_URL = os.environ.get("ATENEO_TEST_DATABASE_URL")
+TEST_DATABASE_URL = os.environ.get("IustitIA_TEST_DATABASE_URL")
 
 
 def alembic_config(buffer=None) -> Config:
@@ -51,7 +51,7 @@ def test_chunk_model_matches_ingestion_shape():
     )
 
 
-@pytest.mark.skipif(not TEST_DATABASE_URL, reason="Requiere ATENEO_TEST_DATABASE_URL")
+@pytest.mark.skipif(not TEST_DATABASE_URL, reason="Requiere IustitIA_TEST_DATABASE_URL")
 def test_migration_matches_models_on_postgres(monkeypatch):
     monkeypatch.chdir(BACKEND)
     monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)

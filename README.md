@@ -1,4 +1,4 @@
-# Ateneo
+# IustitIA
 
 Asistente académico para la carrera de Licenciatura en Derecho de la Universidad de Pinar del Río. El MVP cubrirá **consultar → sintetizar → practicar** usando bibliografía oficial y citas verificables.
 
@@ -9,8 +9,8 @@ Esta base de Sprint 0 incluye una página inicial, API de salud, PostgreSQL/pgve
 Instalar Git y Docker Engine con Compose v2 (Docker Desktop con contenedores Linux en Windows). Desde PowerShell:
 
 ```powershell
-git clone https://github.com/whoislaura/ateneo.git
-Set-Location ateneo
+git clone https://github.com/whoislaura/IustitIA.git
+Set-Location IustitIA
 Copy-Item .env.example .env
 docker compose up --build --wait
 ```

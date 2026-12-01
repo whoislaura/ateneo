@@ -19,8 +19,8 @@ from app.rag.ingestion import (
 )
 
 SCHEMA = (
-    "CREATE TABLE ateneo_meta (schema_version INTEGER NOT NULL)",
-    "INSERT INTO ateneo_meta VALUES (1)",
+    "CREATE TABLE IustitIA_meta (schema_version INTEGER NOT NULL)",
+    "INSERT INTO IustitIA_meta VALUES (1)",
     """CREATE TABLE documents (
         document_id TEXT PRIMARY KEY, title TEXT NOT NULL, filename TEXT NOT NULL,
         version TEXT NOT NULL, year INTEGER NOT NULL, subject TEXT NOT NULL,
@@ -69,10 +69,10 @@ def check_schema(connection: sqlite3.Connection, *, create: bool = False) -> Non
         for statement in SCHEMA:
             connection.execute(statement)
         return
-    required = {"ateneo_meta", "documents", "pages", "chunks"}
+    required = {"IustitIA_meta", "documents", "pages", "chunks"}
     if not required <= tables:
-        raise IngestionError("El archivo no es un índice de muestra de Ateneo.")
-    if connection.execute("SELECT schema_version FROM ateneo_meta").fetchall() != [(1,)]:
+        raise IngestionError("El archivo no es un índice de muestra de IustitIA.")
+    if connection.execute("SELECT schema_version FROM IustitIA_meta").fetchall() != [(1,)]:
         raise IngestionError("Versión de índice incompatible; utiliza otro archivo de muestra.")
 
 

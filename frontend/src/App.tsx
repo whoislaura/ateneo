@@ -130,7 +130,7 @@ function Login({ expired, onLogin }: { expired: boolean; onLogin: (user: User) =
   return (
     <main className="login">
       <p className="eyebrow">DERECHO · UNIVERSIDAD DE PINAR DEL RÍO</p>
-      <h1 className="brand">Ateneo</h1>
+      <h1 className="brand">IustitIA</h1>
       <p className="intro">Un espacio para consultar, comprender y practicar.</p>
       {expired && <p className="status error" role="alert">Tu sesión ha caducado. Vuelve a entrar para continuar.</p>}
       <form onSubmit={submit}>
@@ -163,7 +163,7 @@ function Layout({ user, allowed, onLogout }: { user: User; allowed: typeof scree
     <div className="shell">
       <a className="skip" href="#contenido">Saltar al contenido</a>
       <header>
-        <p className="logo">Ateneo</p>
+        <p className="logo">IustitIA</p>
         <nav aria-label="Principal">
           <ul>
             {allowed.map((screen) => (
@@ -180,7 +180,7 @@ function Layout({ user, allowed, onLogout }: { user: User; allowed: typeof scree
       </main>
       <footer>
         <HealthStatus />
-        <p>Proyecto Ateneo</p>
+        <p>Proyecto IustitIA</p>
       </footer>
     </div>
   )

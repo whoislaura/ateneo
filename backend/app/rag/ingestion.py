@@ -90,7 +90,7 @@ def chunk_page(page: Page, document_id: str, version: str, settings: ChunkSettin
             end -= 1
         content = text[start:end]
         identity = json.dumps(
-            ["ateneo-chunk-v1", document_id, version, page.number, start, end, content],
+            ["IustitIA-chunk-v1", document_id, version, page.number, start, end, content],
             ensure_ascii=False,
         ).encode("utf-8")
         chunks.append(Chunk(hashlib.sha256(identity).hexdigest(), page.number, start, end, content))

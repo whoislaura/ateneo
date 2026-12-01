@@ -1,6 +1,6 @@
 """CU-01: adaptador único entre la API y el RAG.
 
-Proveedor y embeddings se eligen por entorno: `ATENEO_LLM_PROVIDER` y `ATENEO_EMBEDDER`
+Proveedor y embeddings se eligen por entorno: `IustitIA_LLM_PROVIDER` y `IustitIA_EMBEDDER`
 (`fake` por defecto, sin red; `openai` usa las variables de docs/rag-prototype.md).
 """
 
@@ -37,8 +37,8 @@ def ask(
     return answer_question(
         db,
         question,
-        setting(PROVIDERS, "ATENEO_LLM_PROVIDER"),
-        embedder=setting(vector.EMBEDDERS, "ATENEO_EMBEDDER"),
+        setting(PROVIDERS, "IustitIA_LLM_PROVIDER"),
+        embedder=setting(vector.EMBEDDERS, "IustitIA_EMBEDDER"),
         year=year,
         subject=subject,
         topic=topic,

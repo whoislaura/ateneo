@@ -25,10 +25,10 @@ def db_factory():
     factory = sessionmaker(engine)
     with factory() as db:
         for role in Role:
-            auth.create_user(db, f"{role.value}@Ateneo.cu ", role.value, PASSWORD, role)
+            auth.create_user(db, f"{role.value}@IustitIA.cu ", role.value, PASSWORD, role)
         db.add(
             User(
-                email="baja@ateneo.cu",
+                email="baja@IustitIA.cu",
                 full_name="Baja",
                 password_hash=auth.hash_password(PASSWORD),
                 role=Role.STUDENT,
@@ -56,7 +56,7 @@ def login(client, email, password=PASSWORD):
 
 
 def headers(client, role: Role):
-    token = login(client, f"{role.value}@ateneo.cu").json()["access_token"]
+    token = login(client, f"{role.value}@IustitIA.cu").json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
 
 
@@ -70,14 +70,14 @@ def test_password_hash_roundtrip():
 
 
 def test_login_me_logout(client):
-    response = login(client, " Student@Ateneo.cu")
+    response = login(client, " Student@IustitIA.cu")
     assert response.status_code == 200
     body = response.json()
     assert body["token_type"] == "bearer"
     assert body["expires_in"] == auth.TOKEN_TTL.total_seconds()
     assert body["user"] | {"id": 0} == {
         "id": 0,
-        "email": "student@ateneo.cu",
+        "email": "student@IustitIA.cu",
         "full_name": "student",
         "role": "student",
     }
@@ -90,9 +90,9 @@ def test_login_me_logout(client):
 @pytest.mark.parametrize(
     ("email", "password"),
     [
-        ("student@ateneo.cu", "incorrecta"),
-        ("nadie@ateneo.cu", PASSWORD),
-        ("baja@ateneo.cu", PASSWORD),
+        ("student@IustitIA.cu", "incorrecta"),
+        ("nadie@IustitIA.cu", PASSWORD),
+        ("baja@IustitIA.cu", PASSWORD),
     ],
 )
 def test_bad_credentials_are_indistinguishable(client, email, password):
@@ -172,45 +172,45 @@ def test_role_matrix(client, role):
 def test_create_user_cli(db_factory, monkeypatch, capsys):
     monkeypatch.setattr(auth, "session_factory", lambda: db_factory)
     monkeypatch.setattr(auth.getpass, "getpass", lambda prompt: "otra-clave-segura")
-    auth.main(["create-user", "Nuevo@ateneo.cu", "--name", "Nuevo", "--role", "admin"])
-    assert "nuevo@ateneo.cu (admin)" in capsys.readouterr().out
+    auth.main(["create-user", "Nuevo@IustitIA.cu", "--name", "Nuevo", "--role", "admin"])
+    assert "nuevo@IustitIA.cu (admin)" in capsys.readouterr().out
     with db_factory() as db:
-        assert auth.authenticate(db, "nuevo@ateneo.cu", "otra-clave-segura").role == Role.ADMIN
+        assert auth.authenticate(db, "nuevo@IustitIA.cu", "otra-clave-segura").role == Role.ADMIN
 
     with pytest.raises(SystemExit):
-        auth.main(["create-user", "nuevo@ateneo.cu", "--name", "Otro", "--role", "student"])
+        auth.main(["create-user", "nuevo@IustitIA.cu", "--name", "Otro", "--role", "student"])
     monkeypatch.setattr(auth.getpass, "getpass", lambda prompt: "corta")
     with pytest.raises(SystemExit):
-        auth.main(["create-user", "x@ateneo.cu", "--name", "X", "--role", "student"])
+        auth.main(["create-user", "x@IustitIA.cu", "--name", "X", "--role", "student"])
 
 
 def test_user_management_cli(db_factory, monkeypatch, capsys):
     monkeypatch.setattr(auth, "session_factory", lambda: db_factory)
     monkeypatch.setattr(auth.getpass, "getpass", lambda prompt: "nueva-clave")
     with db_factory() as db:
-        token = auth.create_session(db, auth.find_user(db, "student@ateneo.cu"))
+        token = auth.create_session(db, auth.find_user(db, "student@IustitIA.cu"))
         assert token and db.scalars(select(AuthSession)).all()
 
-    auth.main(["set-password", "student@ateneo.cu"])
+    auth.main(["set-password", "student@IustitIA.cu"])
     with db_factory() as db:
-        assert auth.authenticate(db, "student@ateneo.cu", "nueva-clave").role == Role.STUDENT
+        assert auth.authenticate(db, "student@IustitIA.cu", "nueva-clave").role == Role.STUDENT
         assert db.scalars(select(AuthSession)).all() == [], "las sesiones deben revocarse"
 
-    auth.main(["set-role", "student@ateneo.cu", "--role", "teacher"])
+    auth.main(["set-role", "student@IustitIA.cu", "--role", "teacher"])
     with db_factory() as db:
-        assert auth.find_user(db, "student@ateneo.cu").role == Role.TEACHER
+        assert auth.find_user(db, "student@IustitIA.cu").role == Role.TEACHER
 
-    auth.main(["deactivate", "student@ateneo.cu"])
+    auth.main(["deactivate", "student@IustitIA.cu"])
     with db_factory() as db:
-        assert auth.authenticate(db, "student@ateneo.cu", "nueva-clave") is None
+        assert auth.authenticate(db, "student@IustitIA.cu", "nueva-clave") is None
 
-    auth.main(["activate", "student@ateneo.cu"])
+    auth.main(["activate", "student@IustitIA.cu"])
     with db_factory() as db:
-        assert auth.authenticate(db, "student@ateneo.cu", "nueva-clave").role == Role.TEACHER
+        assert auth.authenticate(db, "student@IustitIA.cu", "nueva-clave").role == Role.TEACHER
 
     auth.main(["list-users"])
     output = capsys.readouterr().out
-    assert "student@ateneo.cu" in output and "teacher" in output
+    assert "student@IustitIA.cu" in output and "teacher" in output
 
     with pytest.raises(SystemExit):
-        auth.main(["set-role", "nadie@ateneo.cu", "--role", "admin"])
+        auth.main(["set-role", "nadie@IustitIA.cu", "--role", "admin"])

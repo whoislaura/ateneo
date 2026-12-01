@@ -7,11 +7,11 @@ dir=${1:-backups}
 days=${BACKUP_RETENTION_DAYS:-7}
 umask 077 # la copia contiene hashes de contraseñas y el historial de preguntas
 mkdir -p "$dir"
-file="$dir/ateneo-$(date -u +%Y%m%dT%H%M%SZ).sql.gz"
+file="$dir/IustitIA-$(date -u +%Y%m%dT%H%M%SZ).sql.gz"
 trap 'rm -f "$file.tmp"' EXIT
 docker compose exec -T db sh -c \
   'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner' |
   gzip >"$file.tmp"
 mv "$file.tmp" "$file"
-find "$dir" -name 'ateneo-*.sql.gz' -mtime +"$days" -delete
+find "$dir" -name 'IustitIA-*.sql.gz' -mtime +"$days" -delete
 echo "$file"

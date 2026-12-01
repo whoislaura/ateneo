@@ -27,19 +27,19 @@ def cosine(a, b):
 
 
 def test_fake_embedder_is_deterministic_and_uses_configured_dimension(monkeypatch):
-    monkeypatch.setenv("ATENEO_EMBED_DIM", "64")
+    monkeypatch.setenv("IustitIA_EMBED_DIM", "64")
     texts = ["La biblioteca conserva libros.", "Catálogo de la biblioteca", "Rúbrica de colores"]
     vectors = vector.fake_embedder(texts)
     assert vectors == vector.fake_embedder(texts)
     assert all(len(v) == 64 for v in vectors)
     assert cosine(vectors[0], vectors[1]) > cosine(vectors[0], vectors[2])
-    monkeypatch.setenv("ATENEO_EMBED_DIM", "0")
+    monkeypatch.setenv("IustitIA_EMBED_DIM", "0")
     with pytest.raises(ValueError):
         vector.fake_embedder(["x"])
 
 
 def test_real_embedder_batches_and_checks_dimension(monkeypatch):
-    monkeypatch.delenv("ATENEO_EMBED_API_KEY", raising=False)
+    monkeypatch.delenv("IustitIA_EMBED_API_KEY", raising=False)
     with pytest.raises(ValueError):
         vector.openai_compatible_embedder(["x"])
 
@@ -51,16 +51,16 @@ def test_real_embedder_batches_and_checks_dimension(monkeypatch):
         data = [{"index": i, "embedding": [float(i)] * 3} for i in range(len(body["input"]))]
         return io.BytesIO(json.dumps({"data": data[::-1]}).encode())
 
-    monkeypatch.setenv("ATENEO_EMBED_API_KEY", "clave-de-prueba")
-    monkeypatch.setenv("ATENEO_EMBED_MODEL", "modelo")
-    monkeypatch.setenv("ATENEO_EMBED_BASE_URL", "http://127.0.0.1:9/v1/")
-    monkeypatch.setenv("ATENEO_EMBED_DIM", "3")
+    monkeypatch.setenv("IustitIA_EMBED_API_KEY", "clave-de-prueba")
+    monkeypatch.setenv("IustitIA_EMBED_MODEL", "modelo")
+    monkeypatch.setenv("IustitIA_EMBED_BASE_URL", "http://127.0.0.1:9/v1/")
+    monkeypatch.setenv("IustitIA_EMBED_DIM", "3")
     monkeypatch.setattr(vector.urllib.request, "urlopen", fake_urlopen)
     vectors = vector.openai_compatible_embedder([f"t{i}" for i in range(70)])
     assert len(vectors) == 70 and vectors[1] == [1.0] * 3
     assert [len(body["input"]) for *_, body in requests] == [64, 6]
     assert requests[0][:2] == ("http://127.0.0.1:9/v1/embeddings", "Bearer clave-de-prueba")
-    monkeypatch.setenv("ATENEO_EMBED_DIM", "4")
+    monkeypatch.setenv("IustitIA_EMBED_DIM", "4")
     with pytest.raises(ValueError, match="dimensión 4"):
         vector.openai_compatible_embedder(["x"])
 
@@ -81,7 +81,7 @@ def test_vector_neighbours_need_a_shared_term_or_a_close_distance(monkeypatch):
         return hits
 
     monkeypatch.setattr(vector, "search", search)
-    monkeypatch.setenv("ATENEO_MAX_DISTANCE", "0.5")
+    monkeypatch.setenv("IustitIA_MAX_DISTANCE", "0.5")
     kept = retrieve(
         "sesión",
         "¿Qué conserva la biblioteca?",
@@ -100,7 +100,7 @@ def test_vector_neighbours_need_a_shared_term_or_a_close_distance(monkeypatch):
             {"year": 1, "subject": None, "topic": None, "limit": 5},
         )
     ]
-    monkeypatch.setenv("ATENEO_MAX_DISTANCE", "3")
+    monkeypatch.setenv("IustitIA_MAX_DISTANCE", "3")
     with pytest.raises(ValueError):
         retrieve(
             "sesión",
@@ -119,11 +119,11 @@ def test_cli_without_index_requires_database_url(monkeypatch, capsys):
     assert "DATABASE_URL" in capsys.readouterr().err
 
 
-@pytest.mark.skipif(not TEST_DATABASE_URL, reason="Requiere ATENEO_TEST_DATABASE_URL")
+@pytest.mark.skipif(not TEST_DATABASE_URL, reason="Requiere IustitIA_TEST_DATABASE_URL")
 def test_postgres_ingestion_reindex_and_vector_search(monkeypatch, tmp_path):
     monkeypatch.chdir(BACKEND)
     monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)
-    monkeypatch.setenv("ATENEO_EMBED_DIM", "128")
+    monkeypatch.setenv("IustitIA_EMBED_DIM", "128")
     config = alembic_config()
     command.upgrade(config, "head")
     engine = create_engine(TEST_DATABASE_URL)

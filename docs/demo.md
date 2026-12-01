@@ -23,7 +23,7 @@ Recorrido de cierre con el stack local y el proveedor `fake`. No necesita claves
 
    ```sh
    PYTHONPATH=backend uv run --project backend python -c \
-     "from pathlib import Path; from app.rag.sample import create_sample; print(create_sample(Path('/tmp/ateneo-demo')))"
+     "from pathlib import Path; from app.rag.sample import create_sample; print(create_sample(Path('/tmp/IustitIA-demo')))"
    ```
 
 4. Entrar como **Profe Demo** en http://localhost:8080, abrir **Corpus** y subir:

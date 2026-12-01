@@ -1,7 +1,7 @@
 [project]
-name = "ateneo-backend"
+name = "IustitIA-backend"
 version = "0.1.0"
-description = "API del asistente académico Ateneo"
+description = "API del asistente académico IustitIA"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic>=1.16,<2",

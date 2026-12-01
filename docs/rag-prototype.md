@@ -7,7 +7,7 @@ AT-04 (issue #4) creó el prototipo de línea de comandos en `app.rag.answer` so
 Desde AT-15/AT-16 (issues #15 y #16) el flujo de CU-01 devuelve citas con la forma del contrato ([CU-05](api-contract.md#contrato-de-citas-cu-05)).
 
 1. **Recuperación.** Se eliminan palabras vacías de la pregunta. Con la ruta de un índice SQLite se buscan los términos restantes en FTS5; con una sesión de base de datos se busca la pregunta completa por similitud coseno en pgvector. Máximo cinco fragmentos, con los filtros opcionales de año, asignatura y tema.
-2. **Fuera del corpus.** pgvector siempre devuelve vecinos, así que se descarta todo vecino que no comparta un término con la pregunta y además esté a más de `ATENEO_MAX_DISTANCE` (distancia coseno, 0.5 por defecto). FTS5 ya exige un término común. Si no quedan términos o fragmentos, la respuesta es `no_evidence` y no se llama al modelo.
+2. **Fuera del corpus.** pgvector siempre devuelve vecinos, así que se descarta todo vecino que no comparta un término con la pregunta y además esté a más de `IustitIA_MAX_DISTANCE` (distancia coseno, 0.5 por defecto). FTS5 ya exige un término común. Si no quedan términos o fragmentos, la respuesta es `no_evidence` y no se llama al modelo.
 3. **Generación.** El prompt de sistema (`SYSTEM_PROMPT`) exige responder en español solo con los fragmentos, terminar cada afirmación con la marca del fragmento (`[F1]`, `[F2]`…) y responder `No encontrado en el corpus.` si no hay base. Cada fragmento se entrega con su marca, título y página.
 4. **Cita exacta.** Cada marca se resuelve al fragmento recuperado y, dentro de él, a la oración con más términos de la afirmación que la precede (el fragmento entero si ninguna coincide). Como el texto del fragmento es `página.text[start:end]`, los offsets de la oración se trasladan a la página y `quote` es exactamente ese texto.
 5. **Verificación (`app.rag.citations`, CU-05).** Cada cita se comprueba contra la fuente vigente: el `chunk_id` debe existir en la versión actual de un documento no retirado, corresponder al mismo documento, versión y página, quedar dentro del fragmento y cumplir `quote == página.text[start:end]`. Cualquier cita inválida o marca de un fragmento no entregado se informa en `invalid_citations` y la respuesta completa pasa a `no_evidence`. Si todas son válidas, se renumeran `[1]`, `[2]`… por orden de aparición. Una cita repetida conserva su número y `[n]` es `citations[n - 1]`.
@@ -56,9 +56,9 @@ El proveedor `fake` de generación (`app.rag.generate.fake_provider`) toma hasta
 
 Variables del proveedor `openai`, solo en el entorno local (nunca en Git):
 
-- `ATENEO_LLM_API_KEY` (obligatoria)
-- `ATENEO_LLM_MODEL` (obligatoria)
-- `ATENEO_LLM_BASE_URL` (opcional, por defecto `https://api.openai.com/v1`)
+- `IustitIA_LLM_API_KEY` (obligatoria)
+- `IustitIA_LLM_MODEL` (obligatoria)
+- `IustitIA_LLM_BASE_URL` (opcional, por defecto `https://api.openai.com/v1`)
 
 No se ha fijado proveedor IA para producción.
 
@@ -75,8 +75,8 @@ uv run --frozen python -m app.rag eval --index ../data/sample.sqlite
 Con un proveedor real:
 
 ```powershell
-$env:ATENEO_LLM_API_KEY = "<clave>"
-$env:ATENEO_LLM_MODEL = "<modelo>"
+$env:IustitIA_LLM_API_KEY = "<clave>"
+$env:IustitIA_LLM_MODEL = "<modelo>"
 uv run --frozen python -m app.rag ask --index ../data/sample.sqlite --question "¿Qué conserva la biblioteca ficticia?" --provider openai
 ```
 
@@ -84,13 +84,13 @@ uv run --frozen python -m app.rag ask --index ../data/sample.sqlite --question "
 
 ## Preguntas doradas
 
-`backend/app/rag/golden_questions.json` contiene el set inicial, sintético y basado solo en la muestra ficticia: seis preguntas con documento, página y texto citado esperados y cuatro que deben rechazarse (fuera del corpus, filtro sin documentos y pregunta sin términos). Una pregunta con fuentes esperadas pasa si cita al menos una de ellas, con el `quote` esperado si se indica, y ninguna cita es inválida; una sin fuentes pasa si devuelve `no_evidence`. `backend/tests/test_rag_answer.py` las ejecuta con el índice SQLite y el proveedor `fake`, y comprueba que cada `quote` es exactamente `página.text[start:end]`. `backend/tests/test_rag_vector.py` las ejecuta además por pgvector con el embedder `fake` (requiere `ATENEO_TEST_DATABASE_URL`) y comprueba que las preguntas fuera del corpus no llegan al modelo aunque pgvector devuelva vecinos.
+`backend/app/rag/golden_questions.json` contiene el set inicial, sintético y basado solo en la muestra ficticia: seis preguntas con documento, página y texto citado esperados y cuatro que deben rechazarse (fuera del corpus, filtro sin documentos y pregunta sin términos). Una pregunta con fuentes esperadas pasa si cita al menos una de ellas, con el `quote` esperado si se indica, y ninguna cita es inválida; una sin fuentes pasa si devuelve `no_evidence`. `backend/tests/test_rag_answer.py` las ejecuta con el índice SQLite y el proveedor `fake`, y comprueba que cada `quote` es exactamente `página.text[start:end]`. `backend/tests/test_rag_vector.py` las ejecuta además por pgvector con el embedder `fake` (requiere `IustitIA_TEST_DATABASE_URL`) y comprueba que las preguntas fuera del corpus no llegan al modelo aunque pgvector devuelva vecinos.
 
 Con el corpus oficial, el set debe sustituirse por preguntas revisadas por docentes para cada asignatura.
 
 ## Límites
 
-- `ATENEO_MAX_DISTANCE` es una hipótesis: depende del modelo de embeddings y debe calibrarse con preguntas doradas reales al elegirlo. Un término común muy frecuente (p. ej. «derecho») basta para que un fragmento pase; el rechazo final depende entonces del modelo y de la verificación.
+- `IustitIA_MAX_DISTANCE` es una hipótesis: depende del modelo de embeddings y debe calibrarse con preguntas doradas reales al elegirlo. Un término común muy frecuente (p. ej. «derecho») basta para que un fragmento pase; el rechazo final depende entonces del modelo y de la verificación.
 - La verificación comprueba que la cita exista tal cual en la página vigente, no que el fragmento respalde la afirmación.
 - La oración citada se elige por términos comunes con la afirmación; las abreviaturas con punto («art.») y los saltos de línea la cortan. Si no coincide ninguna, se cita el fragmento entero.
 - Solo se reconocen marcas `[Fn]`; otros formatos cuentan como respuesta sin cita. Las marcas `[n]` que escriba el modelo se eliminan.

@@ -18,13 +18,13 @@ jobs:
       postgres:
         image: pgvector/pgvector:pg17
         env:
-          POSTGRES_DB: ateneo_test
-          POSTGRES_USER: ateneo
+          POSTGRES_DB: IustitIA_test
+          POSTGRES_USER: IustitIA
           POSTGRES_PASSWORD: ci-only
         ports:
           - 5432/tcp
         options: >-
-          --health-cmd "pg_isready -U ateneo -d ateneo_test"
+          --health-cmd "pg_isready -U IustitIA -d IustitIA_test"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 12
@@ -38,7 +38,7 @@ jobs:
       - run: uv run --project backend ruff check backend infra/smoke.py
       - run: uv run --project backend pytest backend/tests
         env:
-          ATENEO_TEST_DATABASE_URL: postgresql+psycopg://ateneo:ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/ateneo_test
+          IustitIA_TEST_DATABASE_URL: postgresql+psycopg://IustitIA:ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/IustitIA_test
   frontend:
     name: Frontend
     runs-on: ubuntu-latest

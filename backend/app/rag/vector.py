@@ -23,22 +23,22 @@ Embedder = Callable[[list[str]], list[list[float]]]
 
 def embedding_dimension() -> int:
     """Dimensión configurada; debe coincidir con el modelo de embeddings elegido."""
-    value = os.environ.get("ATENEO_EMBED_DIM", "256")
+    value = os.environ.get("IustitIA_EMBED_DIM", "256")
     if not value.isdigit() or int(value) < 1:
-        raise ValueError("ATENEO_EMBED_DIM debe ser un entero positivo.")
+        raise ValueError("IustitIA_EMBED_DIM debe ser un entero positivo.")
     return int(value)
 
 
 def max_distance() -> float:
     """Distancia coseno máxima para aceptar un fragmento sin términos comunes con la pregunta."""
     # shortcut: 0.5 es una hipótesis; calibrar con preguntas doradas al elegir el modelo.
-    value = os.environ.get("ATENEO_MAX_DISTANCE", "0.5")
+    value = os.environ.get("IustitIA_MAX_DISTANCE", "0.5")
     try:
         distance = float(value)
     except ValueError:
         distance = -1.0
     if not 0 <= distance <= 2:
-        raise ValueError("ATENEO_MAX_DISTANCE debe ser un número entre 0 y 2.")
+        raise ValueError("IustitIA_MAX_DISTANCE debe ser un número entre 0 y 2.")
     return distance
 
 
@@ -56,13 +56,13 @@ def fake_embedder(texts: list[str]) -> list[list[float]]:
 
 def openai_compatible_embedder(texts: list[str], key: str | None = None) -> list[list[float]]:
     """Endpoint `/embeddings` compatible con OpenAI; clave del entorno o de `rotation`."""
-    key, model = key or os.environ.get("ATENEO_EMBED_API_KEY"), os.environ.get("ATENEO_EMBED_MODEL")
+    key, model = key or os.environ.get("IustitIA_EMBED_API_KEY"), os.environ.get("IustitIA_EMBED_MODEL")
     if not key or not model:
         raise ValueError(
-            "Definir ATENEO_EMBED_API_KEY (o ATENEO_EMBED_API_KEYS) y ATENEO_EMBED_MODEL "
+            "Definir IustitIA_EMBED_API_KEY (o IustitIA_EMBED_API_KEYS) y IustitIA_EMBED_MODEL "
             "para embeddings."
         )
-    base_url = os.environ.get("ATENEO_EMBED_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+    base_url = os.environ.get("IustitIA_EMBED_BASE_URL", "https://api.openai.com/v1").rstrip("/")
     dimension, vectors = embedding_dimension(), []
     for start in range(0, len(texts), 64):
         request = urllib.request.Request(
@@ -80,7 +80,7 @@ def openai_compatible_embedder(texts: list[str], key: str | None = None) -> list
 
 EMBEDDERS: dict[str, Embedder] = {
     "fake": fake_embedder,
-    "openai": rotating(openai_compatible_embedder, "ATENEO_EMBED"),
+    "openai": rotating(openai_compatible_embedder, "IustitIA_EMBED"),
 }
 
 

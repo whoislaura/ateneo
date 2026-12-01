@@ -34,7 +34,7 @@ Cada usuario tiene un único rol. Sin sesión válida: 401. Sin permiso: 403. Re
 ## Autenticación (CU-00, AT-08)
 
 - `POST /auth/login` con `email` y `password`. El correo se compara sin distinguir mayúsculas. Correo inexistente, contraseña errónea y usuario inactivo devuelven el mismo 401 `Correo o contraseña incorrectos.`, con el mismo coste de cálculo.
-- El token es opaco (256 bits aleatorios), no un JWT. La base guarda solo su SHA-256 en `auth_sessions`, con expiración fija de `expires_in` segundos (`ATENEO_TOKEN_TTL_SECONDS`, 8 h por defecto). Se eligió frente a JWT porque `POST /auth/logout` debe invalidar el token y así no hace falta clave de firma.
+- El token es opaco (256 bits aleatorios), no un JWT. La base guarda solo su SHA-256 en `auth_sessions`, con expiración fija de `expires_in` segundos (`IustitIA_TOKEN_TTL_SECONDS`, 8 h por defecto). Se eligió frente a JWT porque `POST /auth/logout` debe invalidar el token y así no hace falta clave de firma.
 - `POST /auth/logout` borra la sesión. Un token expirado, revocado o de un usuario inactivo recibe 401 con `WWW-Authenticate: Bearer`.
 - Contraseñas con scrypt de la biblioteca estándar (sal aleatoria, parámetros guardados en el hash) y comparación en tiempo constante.
 - No hay registro público. Alta de usuarios desde `backend/` con `DATABASE_URL` definida; la contraseña se pide por consola:
@@ -77,8 +77,8 @@ La subida usa los campos de formulario `document_id`, `title`, `year`, `subject`
 Implementado en `backend/app/corpus.py`; las rutas de `api.py` solo lo invocan.
 
 - **Subir** (`POST /documents`): `document_id` de 1 a 200 caracteres `[A-Za-z0-9._-]`, empezando por letra o número (va en la URL). 409 si ya existe, también si está retirado: para reutilizarlo se sustituye con `PUT`.
-- **Archivo**: debe empezar por `%PDF-` (si no, 422). Límite `ATENEO_MAX_UPLOAD_MB` (entero, 20 por defecto): por encima, 413. La extracción es la de la [ingestión](ingestion.md): un PDF cifrado, dañado o sin ningún texto extraíble devuelve 422 con el motivo en `message`. `filename` guarda el nombre enviado, sin ruta.
-- **Indexación**: síncrona dentro de la petición, con `vector.store_document` y el embedder de `ATENEO_EMBEDDER` (`fake` por defecto; el mismo que usa la consulta). Si falla el proveedor de embeddings: 503 y no cambia nada.
+- **Archivo**: debe empezar por `%PDF-` (si no, 422). Límite `IustitIA_MAX_UPLOAD_MB` (entero, 20 por defecto): por encima, 413. La extracción es la de la [ingestión](ingestion.md): un PDF cifrado, dañado o sin ningún texto extraíble devuelve 422 con el motivo en `message`. `filename` guarda el nombre enviado, sin ruta.
+- **Indexación**: síncrona dentro de la petición, con `vector.store_document` y el embedder de `IustitIA_EMBEDDER` (`fake` por defecto; el mismo que usa la consulta). Si falla el proveedor de embeddings: 503 y no cambia nada.
 - **Actualizar** (`PUT /documents/{id}`): 404 si no existe. Sustituye PDF y metadatos y reindexa en una transacción: la versión anterior sigue vigente hasta el `COMMIT` y se conserva entera si algo falla. Tras el cambio solo se recuperan fragmentos de la versión nueva. Las citas ya guardadas no se tocan (son copia; su `chunk_id` pasa a nulo) y siguen legibles en `GET /answers/{id}`; el visor avisa de que la versión cambió. Un documento retirado vuelve a estar vigente al sustituirlo.
 - **Retirar** (`DELETE /documents/{id}`): 404 si no existe; idempotente (204 también si ya estaba retirado, sin repetir el historial). Marca `status = retired` sin borrar páginas, fragmentos ni citas. Desde ese momento no se recupera en consultas ni valida citas nuevas (`no_evidence` si era la única fuente).
 - **Listar y leer**: `GET /documents` ordena por año, asignatura y título; `subject` y `topic` se comparan sin mayúsculas ni espacios extremos, como en la consulta. `include_retired=true` es 403 para Estudiante. Para Estudiante, un documento retirado es 404 en `GET /documents/{id}` y en `GET /documents/{id}/pages/{n}`; Profesor y Administrador sí lo leen.
@@ -99,7 +99,7 @@ Toda respuesta de CU-01 y CU-02 es un `AnswerOut` con `status`:
 
 `POST /queries` recibe `question` y los filtros opcionales `year`, `subject` y `topic` (se recortan espacios; asignatura y tema se comparan sin distinguir mayúsculas). Un filtro sin documentos no es un error: devuelve `no_evidence`. Se recupera de los documentos no retirados con pgvector, se genera la respuesta, se validan las citas (abajo) y, en una sola transacción, se guardan la respuesta, sus citas como copia y una entrada de historial `query`. La respuesta se puede reabrir con `GET /answers/{answer_id}`.
 
-El proveedor se elige por entorno: `ATENEO_LLM_PROVIDER` (`fake` por defecto, `openai`) y `ATENEO_EMBEDDER` (`fake` por defecto, `openai`; debe ser el mismo que indexó el corpus). Las variables de cada proveedor están en el [prototipo RAG](rag-prototype.md). Pruebas y CI usan siempre `fake`. Un fallo del proveedor devuelve 503 sin guardar nada.
+El proveedor se elige por entorno: `IustitIA_LLM_PROVIDER` (`fake` por defecto, `openai`) y `IustitIA_EMBEDDER` (`fake` por defecto, `openai`; debe ser el mismo que indexó el corpus). Las variables de cada proveedor están en el [prototipo RAG](rag-prototype.md). Pruebas y CI usan siempre `fake`. Un fallo del proveedor devuelve 503 sin guardar nada.
 
 El RAG se invoca solo a través de `app.query.ask`, que devuelve `status`, `answer` con marcas `[n]` y `citations` con `document_id`, `title`, `version`, `page`, `start`, `end`, `quote` y `chunk_id`, donde `[n]` remite a la cita n.
 
@@ -197,7 +197,7 @@ La columna `embedding` no fija dimensión ni índice ANN: ambos dependen del mod
 Con PostgreSQL disponible y la extensión `vector` creada (`infra/db/init.sql`), desde `backend/`:
 
 ```powershell
-$env:DATABASE_URL = "postgresql+psycopg://ateneo:<contraseña>@localhost:5432/ateneo"
+$env:DATABASE_URL = "postgresql+psycopg://IustitIA:<contraseña>@localhost:5432/IustitIA"
 uv run --frozen alembic upgrade head
 ```
 
@@ -205,13 +205,13 @@ uv run --frozen alembic upgrade head
 
 ## Comprobación
 
-`backend/tests/test_contract.py` comprueba que OpenAPI describe todas las rutas, el formato de error, las reglas de citas y feedback y la compatibilidad con la salida de la ingestión. `backend/tests/test_models.py` genera el SQL de la migración sin base de datos; si `ATENEO_TEST_DATABASE_URL` apunta a una base PostgreSQL desechable, además aplica la migración, compara el esquema con los modelos y la revierte. CI no dispone de PostgreSQL para el job de backend, por lo que esa parte se omite allí.
+`backend/tests/test_contract.py` comprueba que OpenAPI describe todas las rutas, el formato de error, las reglas de citas y feedback y la compatibilidad con la salida de la ingestión. `backend/tests/test_models.py` genera el SQL de la migración sin base de datos; si `IustitIA_TEST_DATABASE_URL` apunta a una base PostgreSQL desechable, además aplica la migración, compara el esquema con los modelos y la revierte. CI no dispone de PostgreSQL para el job de backend, por lo que esa parte se omite allí.
 
 `backend/tests/test_auth.py` prueba login, sesión, logout, expiración, credenciales erróneas sin enumeración, la matriz de roles y el comando de alta con usuarios y sesiones en SQLite en memoria (`dependency_overrides`), sin PostgreSQL.
 
-`backend/tests/test_corpus.py` prueba CU-03 y la reindexación en SQLite en memoria con claves foráneas activas: `store_document` es el real y solo se sustituye la búsqueda pgvector por una por términos con el mismo filtro de retirados. Comprueba subida, filtros, página, 409/404/413/422/503, roles, historial, que tras `PUT` solo se recupera la versión nueva y la cita antigua sigue como copia, y que tras `DELETE` la consulta devuelve `no_evidence`. Con `ATENEO_TEST_DATABASE_URL` repite subir → actualizar → retirar contra PostgreSQL/pgvector.
+`backend/tests/test_corpus.py` prueba CU-03 y la reindexación en SQLite en memoria con claves foráneas activas: `store_document` es el real y solo se sustituye la búsqueda pgvector por una por términos con el mismo filtro de retirados. Comprueba subida, filtros, página, 409/404/413/422/503, roles, historial, que tras `PUT` solo se recupera la versión nueva y la cita antigua sigue como copia, y que tras `DELETE` la consulta devuelve `no_evidence`. Con `IustitIA_TEST_DATABASE_URL` repite subir → actualizar → retirar contra PostgreSQL/pgvector.
 
-`backend/tests/test_queries.py` prueba CU-01 y la validación de citas en SQLite en memoria, sustituyendo solo la recuperación pgvector por una falsa; `backend/tests/test_generations.py` hace lo mismo con CU-02 (los cuatro formatos, estructura inválida, roles, 503) y casos dorados de los generadores sobre la muestra; con `ATENEO_TEST_DATABASE_URL` además recorre la consulta completa con la muestra indexada en PostgreSQL.
+`backend/tests/test_queries.py` prueba CU-01 y la validación de citas en SQLite en memoria, sustituyendo solo la recuperación pgvector por una falsa; `backend/tests/test_generations.py` hace lo mismo con CU-02 (los cuatro formatos, estructura inválida, roles, 503) y casos dorados de los generadores sobre la muestra; con `IustitIA_TEST_DATABASE_URL` además recorre la consulta completa con la muestra indexada en PostgreSQL.
 
 ## Pendiente
 

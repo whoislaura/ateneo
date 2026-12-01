@@ -16,7 +16,7 @@ from app.rag.rotation import rotating
 
 NOT_FOUND = "No encontrado en el corpus."
 
-SYSTEM_PROMPT = f"""Eres Ateneo, asistente académico de la Licenciatura en Derecho.
+SYSTEM_PROMPT = f"""Eres IustitIA, asistente académico de la Licenciatura en Derecho.
 Responde en español usando únicamente los fragmentos del corpus que recibes.
 - No uses conocimiento externo ni supongas datos ausentes en los fragmentos.
 - Cada afirmación debe terminar con la marca del fragmento que la respalda, copiada de su \
@@ -57,13 +57,13 @@ def fake_provider(system: str, user: str) -> str:
 
 def openai_compatible_provider(system: str, user: str, key: str | None = None) -> str:
     """API de chat compatible con OpenAI; la clave viene del entorno (o de `rotation`)."""
-    key, model = key or os.environ.get("ATENEO_LLM_API_KEY"), os.environ.get("ATENEO_LLM_MODEL")
+    key, model = key or os.environ.get("IustitIA_LLM_API_KEY"), os.environ.get("IustitIA_LLM_MODEL")
     if not key or not model:
         raise ValueError(
-            "Definir ATENEO_LLM_API_KEY (o ATENEO_LLM_API_KEYS) y ATENEO_LLM_MODEL "
+            "Definir IustitIA_LLM_API_KEY (o IustitIA_LLM_API_KEYS) y IustitIA_LLM_MODEL "
             "para el proveedor real."
         )
-    base_url = os.environ.get("ATENEO_LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+    base_url = os.environ.get("IustitIA_LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
     payload = {
         "model": model,
         "temperature": 0,
@@ -80,7 +80,7 @@ def openai_compatible_provider(system: str, user: str, key: str | None = None) -
 
 PROVIDERS: dict[str, Provider] = {
     "fake": fake_provider,
-    "openai": rotating(openai_compatible_provider, "ATENEO_LLM"),
+    "openai": rotating(openai_compatible_provider, "IustitIA_LLM"),
 }
 
 

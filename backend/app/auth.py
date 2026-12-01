@@ -28,7 +28,7 @@ from sqlalchemy.orm import Session
 from app.db import get_db, session_factory
 from app.models import AuthSession, Role, User
 
-TOKEN_TTL = timedelta(seconds=int(os.environ.get("ATENEO_TOKEN_TTL_SECONDS", 8 * 3600)))
+TOKEN_TTL = timedelta(seconds=int(os.environ.get("IustitIA_TOKEN_TTL_SECONDS", 8 * 3600)))
 # scrypt: 32 MiB por hash. Los parámetros viajan en el hash, así que pueden subirse sin migrar.
 SCRYPT = {"n": 2**15, "r": 8, "p": 1}
 MIN_PASSWORD = 8

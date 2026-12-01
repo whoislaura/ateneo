@@ -1,6 +1,6 @@
 """CU-03: gestión del corpus (AT-10) y reindexación al subir, actualizar o retirar (AT-18).
 
-Límite de subida en `ATENEO_MAX_UPLOAD_MB` (20 por defecto). Embeddings con `ATENEO_EMBEDDER`,
+Límite de subida en `IustitIA_MAX_UPLOAD_MB` (20 por defecto). Embeddings con `IustitIA_EMBEDDER`,
 el mismo que usa la consulta (`app.query`).
 """
 
@@ -22,9 +22,9 @@ from app.schemas import DocumentReplace, IngestionReport
 
 
 def max_upload_bytes() -> int:
-    value = os.environ.get("ATENEO_MAX_UPLOAD_MB", "20")
+    value = os.environ.get("IustitIA_MAX_UPLOAD_MB", "20")
     if not value.isdigit() or int(value) < 1:
-        raise ValueError("ATENEO_MAX_UPLOAD_MB debe ser un entero positivo.")
+        raise ValueError("IustitIA_MAX_UPLOAD_MB debe ser un entero positivo.")
     return int(value) * 2**20
 
 
@@ -73,7 +73,7 @@ def ingest(
         report = vector.store_document(
             db,
             document,
-            setting(vector.EMBEDDERS, "ATENEO_EMBEDDER"),
+            setting(vector.EMBEDDERS, "IustitIA_EMBEDDER"),
             create_only=action == HistoryAction.DOCUMENT_UPLOAD,
         )
     except IntegrityError as exc:  # alta concurrente del mismo identificador
