@@ -3,7 +3,7 @@
 services:
   api:
     build: !reset null
-    image: ghcr.io/whoislaura/IustitIA/api:${IMAGE_TAG:?Indica IMAGE_TAG con el commit desplegado}
+    image: ghcr.io/whoislaura/ateneo/api:${IMAGE_TAG:?Indica IMAGE_TAG con el commit desplegado}
   web:
     build: !reset null
-    image: ghcr.io/whoislaura/IustitIA/web:${IMAGE_TAG:?Indica IMAGE_TAG con el commit desplegado}
+    image: ghcr.io/whoislaura/ateneo/web:${IMAGE_TAG:?Indica IMAGE_TAG con el commit desplegado}

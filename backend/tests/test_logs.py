@@ -9,11 +9,11 @@ from app.main import app
 
 
 def test_request_is_logged_without_body_or_headers(caplog):
-    caplog.set_level(logging.INFO, "IustitIA.request")
+    caplog.set_level(logging.INFO, "ateneo.request")
     response = TestClient(app).get(
         "/api/v1/health?token=secreto", headers={"Authorization": "Bearer secreto"}
     )
-    [record] = [r for r in caplog.records if r.name == "IustitIA.request"]
+    [record] = [r for r in caplog.records if r.name == "ateneo.request"]
     line = json.loads(JsonFormatter().format(record))
     assert line["request_id"] == response.headers["X-Request-ID"]
     assert (line["method"], line["path"], line["status"]) == ("GET", "/api/v1/health", 200)

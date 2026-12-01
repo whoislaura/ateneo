@@ -171,8 +171,8 @@ def test_generation_roles_and_validation(client):
 
 
 def test_generation_failure_is_503_and_persists_nothing(client, factory, monkeypatch):
-    monkeypatch.setenv("IustitIA_LLM_PROVIDER", "openai")
-    monkeypatch.delenv("IustitIA_LLM_API_KEY", raising=False)
+    monkeypatch.setenv("ATENEO_LLM_PROVIDER", "openai")
+    monkeypatch.delenv("ATENEO_LLM_API_KEY", raising=False)
     response = generate(client, format="summary", prompt="catálogo")
     assert response.status_code == 503
     assert response.json()["error"]["code"] == "service_unavailable"

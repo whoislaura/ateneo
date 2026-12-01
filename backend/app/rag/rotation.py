@@ -10,7 +10,7 @@ import logging
 import os
 from urllib.error import HTTPError, URLError
 
-log = logging.getLogger("IustitIA.ai")
+log = logging.getLogger("ateneo.ai")
 # Posición de la próxima clave por prefijo; una carrera entre hilos solo cambia el orden.
 _next: dict[str, int] = {}
 

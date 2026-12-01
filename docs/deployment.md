@@ -16,7 +16,7 @@ El trabajo se hace en ramas cortas que se integran en `staging`; `staging` se pr
 | Push a `staging` | `Deploy` (`deploy.yml`) | CI → imágenes en GHCR → despliegue al entorno `staging` |
 | Push a `main` | `Deploy` (`deploy.yml`) | CI → imágenes en GHCR → despliegue al entorno `production` |
 
-`Deploy` publica `ghcr.io/whoislaura/IustitIA/api:<sha>` y `ghcr.io/whoislaura/IustitIA/web:<sha>` con el `GITHUB_TOKEN`. El paso SSH se omite con un aviso (sin fallar) mientras el entorno no tenga todas las variables y secretos de la tabla siguiente.
+`Deploy` publica `ghcr.io/whoislaura/ateneo/api:<sha>` y `ghcr.io/whoislaura/ateneo/web:<sha>` con el `GITHUB_TOKEN`. El paso SSH se omite con un aviso (sin fallar) mientras el entorno no tenga todas las variables y secretos de la tabla siguiente.
 
 En el servidor, el despliegue copia `compose.yaml`, `compose.prod.yaml`, `infra/db/init.sql` e `infra/backup.sh` a `DEPLOY_PATH`, ejecuta `docker compose pull` y `up -d --wait` con `IMAGE_TAG=<sha>` (la API migra la base al arrancar) y comprueba `/api/v1/health` a través de la web. `compose.prod.yaml` sustituye la construcción local por las imágenes publicadas. Para operar a mano en el servidor: `IMAGE_TAG=<sha> docker compose -f compose.yaml -f compose.prod.yaml <comando>`; el sha desplegado aparece en `docker compose images`.
 
@@ -24,17 +24,17 @@ En el servidor, el despliegue copia `compose.yaml`, `compose.prod.yaml`, `infra/
 
 ### Variables del servicio `api`
 
-Compose construye `DATABASE_URL` con `POSTGRES_*` (por eso `POSTGRES_PASSWORD` solo debe tener caracteres seguros en URL, p. ej. `openssl rand -hex 24`) y pasa desde `.env` las variables `IustitIA_*` de `.env.example`, con valores por defecto que funcionan sin claves (`fake`).
+Compose construye `DATABASE_URL` con `POSTGRES_*` (por eso `POSTGRES_PASSWORD` solo debe tener caracteres seguros en URL, p. ej. `openssl rand -hex 24`) y pasa desde `.env` las variables `ATENEO_*` de `.env.example`, con valores por defecto que funcionan sin claves (`fake`).
 
 | Variable | Uso |
 |---|---|
-| `IustitIA_TOKEN_TTL_SECONDS` | Vida del token de sesión (28800) |
-| `IustitIA_MAX_UPLOAD_MB` | Límite de subida de PDFs en MB (20; Nginx corta en 25) |
-| `IustitIA_LLM_PROVIDER`, `IustitIA_EMBEDDER` | `fake` (defecto) u `openai` (API compatible) |
-| `IustitIA_LLM_API_KEYS`, `IustitIA_EMBED_API_KEYS` | Claves separadas por comas (cuentas rotativas); alternativa: `*_API_KEY` con una sola |
-| `IustitIA_LLM_MODEL`, `IustitIA_EMBED_MODEL` | Modelos; obligatorios con `openai` |
-| `IustitIA_LLM_BASE_URL`, `IustitIA_EMBED_BASE_URL` | Por defecto `https://api.openai.com/v1` |
-| `IustitIA_EMBED_DIM`, `IustitIA_MAX_DISTANCE` | 256 y 0.5; ver [prototipo RAG](rag-prototype.md) |
+| `ATENEO_TOKEN_TTL_SECONDS` | Vida del token de sesión (28800) |
+| `ATENEO_MAX_UPLOAD_MB` | Límite de subida de PDFs en MB (20; Nginx corta en 25) |
+| `ATENEO_LLM_PROVIDER`, `ATENEO_EMBEDDER` | `fake` (defecto) u `openai` (API compatible) |
+| `ATENEO_LLM_API_KEYS`, `ATENEO_EMBED_API_KEYS` | Claves separadas por comas (cuentas rotativas); alternativa: `*_API_KEY` con una sola |
+| `ATENEO_LLM_MODEL`, `ATENEO_EMBED_MODEL` | Modelos; obligatorios con `openai` |
+| `ATENEO_LLM_BASE_URL`, `ATENEO_EMBED_BASE_URL` | Por defecto `https://api.openai.com/v1` |
+| `ATENEO_EMBED_DIM`, `ATENEO_MAX_DISTANCE` | 256 y 0.5; ver [prototipo RAG](rag-prototype.md) |
 
 Tras cambiar `.env`: `docker compose up -d` (recrea la API).
 
@@ -42,7 +42,7 @@ Tras cambiar `.env`: `docker compose up -d` (recrea la API).
 
 ### Límites de subida
 
-Nginx acepta cuerpos de hasta 25 MB (`frontend/nginx.conf`); el backend corta en `IustitIA_MAX_UPLOAD_MB` (20 por defecto) y devuelve el 413 JSON del contrato. Ese margen de 5 MB deja responder al backend antes de que Nginx corte. Si se sube `IustitIA_MAX_UPLOAD_MB` por encima de 25, actualizar también `client_max_body_size`.
+Nginx acepta cuerpos de hasta 25 MB (`frontend/nginx.conf`); el backend corta en `ATENEO_MAX_UPLOAD_MB` (20 por defecto) y devuelve el 413 JSON del contrato. Ese margen de 5 MB deja responder al backend antes de que Nginx corte. Si se sube `ATENEO_MAX_UPLOAD_MB` por encima de 25, actualizar también `client_max_body_size`.
 
 ### Migraciones y primer administrador
 
@@ -71,17 +71,17 @@ Docker guarda los logs sin límite por defecto; en el servidor, fijar rotación 
 
 ### Copias de seguridad
 
-`infra/backup.sh [DIRECTORIO]` ejecuta `pg_dump` dentro del contenedor `db`, guarda `IustitIA-<fecha UTC>.sql.gz` (permisos 600) en `backups/` por defecto y borra las de más de `BACKUP_RETENTION_DAYS` días (7). Se ejecuta desde cualquier ruta; opera sobre el proyecto Compose de su directorio (respeta `COMPOSE_PROJECT_NAME` del `.env`). Cron diario del usuario de despliegue:
+`infra/backup.sh [DIRECTORIO]` ejecuta `pg_dump` dentro del contenedor `db`, guarda `ateneo-<fecha UTC>.sql.gz` (permisos 600) en `backups/` por defecto y borra las de más de `BACKUP_RETENTION_DAYS` días (7). Se ejecuta desde cualquier ruta; opera sobre el proyecto Compose de su directorio (respeta `COMPOSE_PROJECT_NAME` del `.env`). Cron diario del usuario de despliegue:
 
 ```cron
-15 3 * * * /srv/IustitIA-staging/infra/backup.sh >> /srv/IustitIA-staging/backups/backup.log 2>&1
+15 3 * * * /srv/ateneo-staging/infra/backup.sh >> /srv/ateneo-staging/backups/backup.log 2>&1
 ```
 
 Copiar `backups/` fuera del servidor (otro disco o máquina): una copia en el mismo disco no protege de su pérdida. Restaurar (sustituye el contenido actual de la base):
 
 ```sh
 docker compose stop web api
-gunzip -c backups/IustitIA-<fecha>.sql.gz | docker compose exec -T db sh -c 'psql -q -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1'
+gunzip -c backups/ateneo-<fecha>.sql.gz | docker compose exec -T db sh -c 'psql -q -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1'
 docker compose start api web
 ```
 
@@ -103,7 +103,7 @@ En cada entorno, con valores distintos por entorno:
 | `DEPLOY_HOST` | Variable | Nombre o IP del servidor |
 | `DEPLOY_PORT` | Variable | Puerto SSH (opcional, 22 por defecto) |
 | `DEPLOY_USER` | Variable | Usuario de despliegue con acceso a Docker |
-| `DEPLOY_PATH` | Variable | Directorio absoluto del despliegue, p. ej. `/srv/IustitIA-staging` |
+| `DEPLOY_PATH` | Variable | Directorio absoluto del despliegue, p. ej. `/srv/ateneo-staging` |
 | `DEPLOY_KNOWN_HOSTS` | Variable | Salida de `ssh-keyscan -p <puerto> <host>`, verificada con el administrador del servidor |
 | `DEPLOY_SSH_KEY` | Secreto | Clave privada ed25519 dedicada, sin frase de paso, solo para este entorno |
 
@@ -112,8 +112,8 @@ Los secretos de la aplicación no pasan por GitHub: viven en el `.env` del servi
 ### Servidor (por entorno)
 
 1. Instalar Docker Engine con Compose v2; crear el usuario de despliegue y añadir su clave pública (`DEPLOY_SSH_KEY`) a `authorized_keys`. Pertenecer al grupo `docker` equivale a acceso root: usar una máquina o usuario dedicados.
-2. Crear `DEPLOY_PATH` y dentro un `.env` con permisos 600 a partir de `.env.example`, con `POSTGRES_PASSWORD` aleatoria, segura en URL y propia del entorno, y las claves IA del entorno si se usa `openai`. Si staging y producción comparten servidor, usar directorios y `WEB_PORT` distintos y añadir `COMPOSE_PROJECT_NAME=IustitIA-staging` o `IustitIA-production`.
-3. Permitir la descarga de imágenes: hacer públicos los paquetes `IustitIA/api` y `IustitIA/web` en GHCR o ejecutar una vez `docker login ghcr.io` en el servidor con un token de solo `read:packages`.
+2. Crear `DEPLOY_PATH` y dentro un `.env` con permisos 600 a partir de `.env.example`, con `POSTGRES_PASSWORD` aleatoria, segura en URL y propia del entorno, y las claves IA del entorno si se usa `openai`. Si staging y producción comparten servidor, usar directorios y `WEB_PORT` distintos y añadir `COMPOSE_PROJECT_NAME=ateneo-staging` o `ateneo-production`.
+3. Permitir la descarga de imágenes: hacer públicos los paquetes `ateneo/api` y `ateneo/web` en GHCR o ejecutar una vez `docker login ghcr.io` en el servidor con un token de solo `read:packages`.
 4. Programar `infra/backup.sh` en cron (ver Copias de seguridad).
 5. Publicar la web: sigue escuchando en `127.0.0.1:WEB_PORT`; el proxy HTTPS institucional (o uno propio) debe reenviar a ese puerto.
 

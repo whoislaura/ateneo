@@ -10,8 +10,8 @@ from app.rag import answer, rotation, vector
 @pytest.fixture(autouse=True)
 def llm_env(monkeypatch):
     monkeypatch.setattr(rotation, "_next", {})
-    monkeypatch.setenv("IustitIA_LLM_API_KEYS", "clave-a, clave-b ,clave-c")
-    monkeypatch.setenv("IustitIA_LLM_MODEL", "modelo")
+    monkeypatch.setenv("ATENEO_LLM_API_KEYS", "clave-a, clave-b ,clave-c")
+    monkeypatch.setenv("ATENEO_LLM_MODEL", "modelo")
 
 
 def fake_urlopen(outcomes, used):
@@ -55,8 +55,8 @@ def test_gives_up_after_one_attempt_per_key(monkeypatch):
 
 
 def test_single_key_retries_once(monkeypatch):
-    monkeypatch.delenv("IustitIA_LLM_API_KEYS")
-    monkeypatch.setenv("IustitIA_LLM_API_KEY", "unica")
+    monkeypatch.delenv("ATENEO_LLM_API_KEYS")
+    monkeypatch.setenv("ATENEO_LLM_API_KEY", "unica")
     used = []
     monkeypatch.setattr(answer.urllib.request, "urlopen", fake_urlopen([429, "ok"], used))
     assert answer.PROVIDERS["openai"]("s", "u") == "respuesta"
@@ -72,16 +72,16 @@ def test_client_errors_are_not_retried(monkeypatch):
 
 
 def test_without_keys_the_provider_explains_what_is_missing(monkeypatch):
-    monkeypatch.delenv("IustitIA_LLM_API_KEYS")
-    monkeypatch.delenv("IustitIA_LLM_API_KEY", raising=False)
-    with pytest.raises(ValueError, match="IustitIA_LLM_API_KEYS"):
+    monkeypatch.delenv("ATENEO_LLM_API_KEYS")
+    monkeypatch.delenv("ATENEO_LLM_API_KEY", raising=False)
+    with pytest.raises(ValueError, match="ATENEO_LLM_API_KEYS"):
         answer.PROVIDERS["openai"]("s", "u")
 
 
 def test_embedder_rotates_too(monkeypatch):
-    monkeypatch.setenv("IustitIA_EMBED_API_KEYS", "e1,e2")
-    monkeypatch.setenv("IustitIA_EMBED_MODEL", "modelo")
-    monkeypatch.setenv("IustitIA_EMBED_DIM", "2")
+    monkeypatch.setenv("ATENEO_EMBED_API_KEYS", "e1,e2")
+    monkeypatch.setenv("ATENEO_EMBED_MODEL", "modelo")
+    monkeypatch.setenv("ATENEO_EMBED_DIM", "2")
     used = []
 
     def urlopen(request, timeout):

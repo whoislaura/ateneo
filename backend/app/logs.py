@@ -13,7 +13,7 @@ from datetime import UTC, datetime
 
 from fastapi import Request
 
-log = logging.getLogger("IustitIA.request")
+log = logging.getLogger("ateneo.request")
 FIELDS = ("request_id", "method", "path", "status", "duration_ms")
 EXTRA = (*FIELDS, "prefix", "key_index", "attempt", "error")
 

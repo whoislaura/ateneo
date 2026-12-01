@@ -81,7 +81,7 @@ def factory(monkeypatch):
     event.listen(engine, "connect", lambda conn, _: conn.execute("PRAGMA foreign_keys=ON"))
     Base.metadata.create_all(engine)
     monkeypatch.setattr(vector, "search", fake_search)
-    for variable in ("IustitIA_LLM_PROVIDER", "IustitIA_EMBEDDER", "IustitIA_MAX_UPLOAD_MB"):
+    for variable in ("ATENEO_LLM_PROVIDER", "ATENEO_EMBEDDER", "ATENEO_MAX_UPLOAD_MB"):
         monkeypatch.delenv(variable, raising=False)
     return sessionmaker(engine)
 
@@ -187,13 +187,13 @@ def test_upload_validation_and_roles(client, factory, pdfs, monkeypatch):
     }
     assert upload(client, b"%PDF-1.4 roto").json()["error"]["code"] == "validation_error"
 
-    monkeypatch.setenv("IustitIA_MAX_UPLOAD_MB", "1")
+    monkeypatch.setenv("ATENEO_MAX_UPLOAD_MB", "1")
     too_large = upload(client, b"%PDF-" + b"0" * 2**20)
     assert too_large.status_code == 413
     assert too_large.json()["error"]["code"] == "request_entity_too_large"
 
-    monkeypatch.setenv("IustitIA_EMBEDDER", "openai")
-    monkeypatch.delenv("IustitIA_EMBED_API_KEY", raising=False)
+    monkeypatch.setenv("ATENEO_EMBEDDER", "openai")
+    monkeypatch.delenv("ATENEO_EMBED_API_KEY", raising=False)
     unavailable = upload(client, pdfs["muestra-a"])
     assert unavailable.status_code == 503
     assert unavailable.json()["error"]["code"] == "service_unavailable"
@@ -385,11 +385,11 @@ def test_retire_excludes_from_search_and_citations(client, factory, pdfs):
     assert ask(client, NEW_QUESTION).json()["status"] == "answered"
 
 
-@pytest.mark.skipif(not TEST_DATABASE_URL, reason="Requiere IustitIA_TEST_DATABASE_URL")
+@pytest.mark.skipif(not TEST_DATABASE_URL, reason="Requiere ATENEO_TEST_DATABASE_URL")
 def test_postgres_reindex_end_to_end(monkeypatch, pdfs):
     monkeypatch.chdir(BACKEND)
     monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)
-    for variable in ("IustitIA_LLM_PROVIDER", "IustitIA_EMBEDDER", "IustitIA_EMBED_DIM"):
+    for variable in ("ATENEO_LLM_PROVIDER", "ATENEO_EMBEDDER", "ATENEO_EMBED_DIM"):
         monkeypatch.delenv(variable, raising=False)
     command.upgrade(alembic_config(), "head")
     engine = create_engine(TEST_DATABASE_URL)

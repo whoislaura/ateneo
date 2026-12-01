@@ -116,7 +116,7 @@ def test_answer_without_valid_citation_is_rejected(index, reply):
 
 
 def test_real_provider_reads_key_from_env(monkeypatch):
-    monkeypatch.delenv("IustitIA_LLM_API_KEY", raising=False)
+    monkeypatch.delenv("ATENEO_LLM_API_KEY", raising=False)
     with pytest.raises(ValueError):
         openai_compatible_provider("s", "u")
 
@@ -128,9 +128,9 @@ def test_real_provider_reads_key_from_env(monkeypatch):
         reply = {"choices": [{"message": {"content": "respuesta"}}]}
         return io.BytesIO(json.dumps(reply).encode())
 
-    monkeypatch.setenv("IustitIA_LLM_API_KEY", "clave-de-prueba")
-    monkeypatch.setenv("IustitIA_LLM_MODEL", "modelo")
-    monkeypatch.setenv("IustitIA_LLM_BASE_URL", "http://127.0.0.1:9/v1/")
+    monkeypatch.setenv("ATENEO_LLM_API_KEY", "clave-de-prueba")
+    monkeypatch.setenv("ATENEO_LLM_MODEL", "modelo")
+    monkeypatch.setenv("ATENEO_LLM_BASE_URL", "http://127.0.0.1:9/v1/")
     monkeypatch.setattr(answer.urllib.request, "urlopen", fake_urlopen)
     assert openai_compatible_provider("s", "u") == "respuesta"
     assert sent["url"] == "http://127.0.0.1:9/v1/chat/completions"

@@ -47,9 +47,9 @@ def make_client(factory):
     client.headers_for = {}
     with factory() as db:
         for role in Role:
-            auth.create_user(db, f"{role.value}@IustitIA.cu", role.value, PASSWORD, role)
+            auth.create_user(db, f"{role.value}@ateneo.cu", role.value, PASSWORD, role)
     for role in Role:
-        body = {"email": f"{role.value}@IustitIA.cu", "password": PASSWORD}
+        body = {"email": f"{role.value}@ateneo.cu", "password": PASSWORD}
         token = client.post("/api/v1/auth/login", json=body).json()["access_token"]
         client.headers_for[role] = {"Authorization": f"Bearer {token}"}
     return client
@@ -103,7 +103,7 @@ def factory(monkeypatch):
 
     # pgvector no existe en SQLite: se sustituye solo la recuperación, no el adaptador.
     monkeypatch.setattr(vector, "search", search)
-    monkeypatch.delenv("IustitIA_LLM_PROVIDER", raising=False)
+    monkeypatch.delenv("ATENEO_LLM_PROVIDER", raising=False)
     return factory
 
 
@@ -247,12 +247,12 @@ def test_query_roles_and_validation(client):
 
 
 def test_rag_failure_is_503_and_persists_nothing(client, factory, monkeypatch):
-    monkeypatch.setenv("IustitIA_LLM_PROVIDER", "openai")
-    monkeypatch.delenv("IustitIA_LLM_API_KEY", raising=False)
+    monkeypatch.setenv("ATENEO_LLM_PROVIDER", "openai")
+    monkeypatch.delenv("ATENEO_LLM_API_KEY", raising=False)
     response = ask(client, question="¿Qué conserva la biblioteca?")
     assert response.status_code == 503
     assert response.json()["error"]["code"] == "service_unavailable"
-    monkeypatch.setenv("IustitIA_LLM_PROVIDER", "otro")
+    monkeypatch.setenv("ATENEO_LLM_PROVIDER", "otro")
     assert ask(client, question="¿Qué conserva la biblioteca?").status_code == 503
     with factory() as db:
         assert db.scalar(select(func.count()).select_from(Answer)) == 0
@@ -338,11 +338,11 @@ def test_validate_renumbers_and_drops_unreferenced(factory):
         assert citations.validate(db, no_evidence) == ("no_evidence", citations.NO_EVIDENCE, [])
 
 
-@pytest.mark.skipif(not TEST_DATABASE_URL, reason="Requiere IustitIA_TEST_DATABASE_URL")
+@pytest.mark.skipif(not TEST_DATABASE_URL, reason="Requiere ATENEO_TEST_DATABASE_URL")
 def test_postgres_query_end_to_end(monkeypatch, tmp_path):
     monkeypatch.chdir(BACKEND)
     monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)
-    for variable in ("IustitIA_LLM_PROVIDER", "IustitIA_EMBEDDER", "IustitIA_EMBED_DIM"):
+    for variable in ("ATENEO_LLM_PROVIDER", "ATENEO_EMBEDDER", "ATENEO_EMBED_DIM"):
         monkeypatch.delenv(variable, raising=False)
     config = alembic_config()
     command.upgrade(config, "head")

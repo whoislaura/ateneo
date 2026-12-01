@@ -65,7 +65,7 @@ La normalización usa Unicode NFC, unifica saltos de línea, elimina NUL y espac
 
 Valores iniciales: máximo 1.200 caracteres y solapamiento objetivo 200. Se pueden cambiar con `--chunk-size` y `--overlap`; el solapamiento debe ser menor que el tamaño. Las unidades son caracteres, no tokens del modelo.
 
-Los cortes se ajustan a palabras cuando es posible. El solapamiento efectivo puede ser menor para respetar palabras o evitar repetir un fragmento corto. Una palabra mayor que el límite se divide. Ningún fragmento cruza páginas; no se omite contenido no blanco. Los identificadores dependen del documento, versión, página, offsets, texto y versión del algoritmo (`IustitIA-chunk-v1`).
+Los cortes se ajustan a palabras cuando es posible. El solapamiento efectivo puede ser menor para respetar palabras o evitar repetir un fragmento corto. Una palabra mayor que el límite se divide. Ningún fragmento cruza páginas; no se omite contenido no blanco. Los identificadores dependen del documento, versión, página, offsets, texto y versión del algoritmo (`ateneo-chunk-v1`).
 
 Estos valores son una hipótesis de trabajo: se ajustarán con bibliografía real y evaluación RAG.
 
@@ -89,7 +89,7 @@ La extracción completa ocurre antes de abrir la transacción de escritura. Se r
 
 ```powershell
 Set-Location backend
-$env:DATABASE_URL = "postgresql+psycopg://IustitIA:<clave>@localhost:5432/IustitIA"
+$env:DATABASE_URL = "postgresql+psycopg://ateneo:<clave>@localhost:5432/ateneo"
 uv run --frozen alembic upgrade head
 uv run --frozen python -m app.rag sample --output ../data/sample
 uv run --frozen python -m app.rag ingest-dir --folder ../data/sample
@@ -101,7 +101,7 @@ uv run --frozen python -m app.rag eval
 - `ingest-dir` procesa cada `*.pdf` de la carpeta con su `.json` de metadatos homónimo. Admite `--chunk-size`, `--overlap` y `--embedder`. Devuelve un informe por documento; los fallidos aparecen con `status: error`, no detienen el resto y el código de salida es 1.
 - `search`, `ask` y `eval` usan PostgreSQL cuando no se indica `--index`; con `--index` siguen usando el índice SQLite.
 - Reindexar sustituye en una transacción páginas y fragmentos de la versión vigente, como en SQLite. La fila de `documents` se actualiza en lugar de borrarse, para conservar autoría, fecha de creación e historial. Los embeddings se calculan antes de abrir la transacción: un fallo del proveedor o de escritura conserva la versión anterior. Las citas guardadas mantienen su copia (su `chunk_id` pasa a NULL).
-- Recuperación: distancia coseno de pgvector, ascendente, desempate por identificador, máximo cinco resultados, con el mismo formato que el índice SQLite (`score` es la distancia). Excluye documentos `retired` y vectores de otra dimensión. Filtros de año exacto y asignatura/tema sin distinguir mayúsculas ni espacios extremos. `search` siempre devuelve los vecinos más cercanos aunque sean poco relevantes; la respuesta de CU-01 descarta los que no comparten términos con la pregunta y superan `IustitIA_MAX_DISTANCE` (ver [RAG](rag-prototype.md#flujo)). No hay ranking híbrido.
+- Recuperación: distancia coseno de pgvector, ascendente, desempate por identificador, máximo cinco resultados, con el mismo formato que el índice SQLite (`score` es la distancia). Excluye documentos `retired` y vectores de otra dimensión. Filtros de año exacto y asignatura/tema sin distinguir mayúsculas ni espacios extremos. `search` siempre devuelve los vecinos más cercanos aunque sean poco relevantes; la respuesta de CU-01 descarta los que no comparten términos con la pregunta y superan `ATENEO_MAX_DISTANCE` (ver [RAG](rag-prototype.md#flujo)). No hay ranking híbrido.
 
 ### Importar un corpus revisado con OCR
 
@@ -110,7 +110,7 @@ directamente evita perderlo al extraer otra vez los PDF originales:
 
 ```powershell
 Set-Location backend
-$env:DATABASE_URL = "postgresql+psycopg://IustitIA:<clave>@localhost:5432/IustitIA"
+$env:DATABASE_URL = "postgresql+psycopg://ateneo:<clave>@localhost:5432/ateneo"
 uv run --frozen alembic upgrade head
 uv run --frozen python -m app.rag ingest-index --index "C:/ruta/indice-local.sqlite" --embedder fake > resultado.json
 ```
@@ -141,16 +141,16 @@ y al consultar; pasar a otro modelo requiere reindexar el corpus.
 | `fake` | Determinista, sin red ni claves: bolsa de términos con hashing. Es el que usan pruebas y CI; no mide calidad semántica. |
 | `openai` | Cualquier endpoint `/embeddings` compatible con OpenAI, en lotes de 64 textos. |
 
-Variables, solo en el entorno local (nunca en Git): `IustitIA_MAX_DISTANCE` (umbral de CU-01, 0.5 por defecto), `IustitIA_EMBED_DIM` (dimensión, por defecto 256; se valida contra la respuesta del modelo), `IustitIA_EMBED_API_KEY` y `IustitIA_EMBED_MODEL` (obligatorias para `openai`), `IustitIA_EMBED_BASE_URL` (opcional, por defecto `https://api.openai.com/v1`).
+Variables, solo en el entorno local (nunca en Git): `ATENEO_MAX_DISTANCE` (umbral de CU-01, 0.5 por defecto), `ATENEO_EMBED_DIM` (dimensión, por defecto 256; se valida contra la respuesta del modelo), `ATENEO_EMBED_API_KEY` y `ATENEO_EMBED_MODEL` (obligatorias para `openai`), `ATENEO_EMBED_BASE_URL` (opcional, por defecto `https://api.openai.com/v1`).
 
-**El modelo de embeddings sigue sin decidir.** Por eso la columna `chunks.embedding` no tiene dimensión fija ni índice ANN y la búsqueda es exacta (recorrido completo), suficiente para la muestra. Al elegir modelo hay que fijar `IustitIA_EMBED_DIM`, añadir una migración con `vector(N)` e índice HNSW (`vector_cosine_ops`) y reindexar todo el corpus con ese modelo; consulta e indexación deben usar el mismo.
+**El modelo de embeddings sigue sin decidir.** Por eso la columna `chunks.embedding` no tiene dimensión fija ni índice ANN y la búsqueda es exacta (recorrido completo), suficiente para la muestra. Al elegir modelo hay que fijar `ATENEO_EMBED_DIM`, añadir una migración con `vector(N)` e índice HNSW (`vector_cosine_ops`) y reindexar todo el corpus con ese modelo; consulta e indexación deben usar el mismo.
 
 ## Límites y revisión del material
 
 - No hay OCR. `no_text` puede significar página vacía, imagen o contenido que el extractor no interpreta. Un PDF parcialmente legible se indexa con advertencias; uno enteramente sin texto se rechaza.
 - Los PDFs cifrados o dañados se rechazan con un error. No se solicitan ni almacenan contraseñas.
 - El índice SQLite no tiene embeddings; la indexación vectorial en PostgreSQL se describe abajo. La generación con citas verificadas está en el [prototipo RAG](rag-prototype.md).
-- Los documentos se procesan en memoria. Las subidas de CU-03 limitan el tamaño (`IustitIA_MAX_UPLOAD_MB`) y exigen cabecera PDF; ver [gestión del corpus](api-contract.md#gestión-del-corpus-cu-03-at-10-at-18). El parser no se ejecuta aislado.
+- Los documentos se procesan en memoria. Las subidas de CU-03 limitan el tamaño (`ATENEO_MAX_UPLOAD_MB`) y exigen cabecera PDF; ver [gestión del corpus](api-contract.md#gestión-del-corpus-cu-03-at-10-at-18). El parser no se ejecuta aislado.
 - PDFs, metadatos de muestra e índices generados se guardan bajo `data/`, fuera de Git. El generador y sus pruebas sí se versionan. ReportLab es dependencia de desarrollo; la extracción solo necesita pypdf.
 
 ## Comprobación
@@ -162,7 +162,7 @@ uv run --frozen --project backend ruff check backend infra/smoke.py
 uv run --frozen --project backend pytest backend/tests
 ```
 
-Para incluir las pruebas contra PostgreSQL/pgvector, definir `IustitIA_TEST_DATABASE_URL` con una base desechable: crean y eliminan todas las tablas.
+Para incluir las pruebas contra PostgreSQL/pgvector, definir `ATENEO_TEST_DATABASE_URL` con una base desechable: crean y eliminan todas las tablas.
 
 Las pruebas cubren extracción, etiquetas, caracteres españoles, cobertura y solapamiento, filtros, reingestión, rollback, errores y recorrido CLI completo. CI las ejecuta con las comprobaciones existentes de frontend y contenedores.
 
