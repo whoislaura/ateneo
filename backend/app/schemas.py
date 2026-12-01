@@ -1,10 +1,10 @@
 """Esquemas Pydantic del contrato /api/v1. Ver docs/api-contract.md."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Any, Literal, Self
 
 from fastapi import UploadFile
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from app.models import (
     AnswerKind,
@@ -13,13 +13,20 @@ from app.models import (
     DocumentStatus,
     FeedbackKind,
     HistoryAction,
+    MessageRole,
     PageStatus,
+    QuestionKind,
     Role,
 )
 
+# Las columnas id son INTEGER de 32 bits: sin cota, Postgres daría 500 en vez de 404/422.
+Id = Annotated[int, Field(ge=1, le=2**31 - 1)]
+Limit = Annotated[int, Field(ge=1, le=100)]
+Offset = Annotated[int, Field(ge=0, le=1_000_000)]
 Year = Annotated[int, Field(ge=1, le=4)]
 Text = Annotated[str, Field(min_length=1, max_length=200)]
 Question = Annotated[str, Field(min_length=1, max_length=1000)]
+RawPassword = Annotated[str, StringConstraints(strip_whitespace=False)]
 
 
 class Contract(BaseModel):
@@ -43,7 +50,7 @@ class ErrorResponse(Contract):
 
 class LoginRequest(Contract):
     email: Annotated[str, Field(min_length=3, max_length=320)]
-    password: Annotated[str, Field(min_length=1, max_length=200)]
+    password: Annotated[RawPassword, Field(min_length=1, max_length=200)]
 
 
 class UserOut(Contract):
@@ -73,6 +80,12 @@ class Classification(Contract):
 
 class QueryRequest(Classification):
     question: Question
+    # No se guarda en Answer (sin migraciones); la respuesta no lo devuelve.
+    mode: Literal["breve", "desarrollada"] = Field(
+        default="breve",
+        description="«breve» (por defecto): respuesta corta. «desarrollada»: más fragmentos y "
+        "estructura Planteamiento, Desarrollo, Fundamentación, Conclusión y Límites del corpus.",
+    )
 
 
 class GenerationRequest(Classification):
@@ -181,24 +194,73 @@ class HistoryEntryOut(Contract):
     answer_id: int | None
     exam_id: int | None
     document_id: str | None
+    conversation_id: int | None
     created_at: datetime
 
 
+# CU-01 (chat con memoria)
+
+
+class TurnRequest(Classification):
+    """Pregunta de un turno; el hilo anterior lo pone el servidor."""
+
+    question: Question
+    mode: Literal["chat", "desarrollada"] = Field(
+        default="chat",
+        description="«chat» (por defecto): respuesta conversacional. «desarrollada»: estructura "
+        "Planteamiento, Desarrollo, Fundamentación, Conclusión y Límites del corpus.",
+    )
+
+
+class MessageOut(Contract):
+    id: int
+    role: MessageRole
+    content: str
+    status: AnswerStatus | None = Field(description="Solo en mensajes del asistente.")
+    answer_id: int | None
+    citations: list[CitationOut]
+    created_at: datetime
+
+
+class ConversationOut(Contract):
+    id: int
+    title: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class ConversationDetail(ConversationOut):
+    messages: list[MessageOut]
+
+
+class TurnOut(Contract):
+    conversation: ConversationOut
+    messages: list[MessageOut] = Field(description="El mensaje del usuario y la respuesta.")
+
+
 # CU-06
+
+
+ExamKind = Literal["development", "case", "multiple_choice", "true_false"]
 
 
 class ExamRequest(Contract):
     year: Year
     subject: Text
     topic: Text | None = None
-    question_count: int = Field(ge=1, le=50)
+    question_count: int = Field(ge=1, le=20)
     difficulty: Difficulty
+    # Por defecto, mixto: test, verdadero/falso, desarrollo y caso práctico.
+    types: list[ExamKind] | None = Field(default=None, min_length=1, max_length=4)
 
 
 class ExamQuestionOut(Contract):
     id: int
     position: int
+    kind: QuestionKind
     statement: str
+    options: list[str] | None
+    points: float
 
 
 class ExamOut(Contract):
@@ -208,6 +270,10 @@ class ExamOut(Contract):
     topic: str | None
     difficulty: Difficulty
     question_count: int
+    duration_minutes: int
+    total_points: float
+    status: Literal["pending", "ready", "failed"]
+    error: str | None
     questions: list[ExamQuestionOut]
     created_at: datetime
 
@@ -216,6 +282,7 @@ class ExamAnswerOut(Contract):
     question_id: int
     position: int
     answer: str
+    criteria: str | None
     citations: list[CitationOut] = Field(min_length=1)
 
 
@@ -226,8 +293,8 @@ class FeedbackRequest(Contract):
     kind: FeedbackKind
     rating: int | None = Field(default=None, ge=1, le=5)
     comment: Annotated[str, Field(min_length=1, max_length=2000)] | None = None
-    answer_id: int | None = None
-    exam_id: int | None = None
+    answer_id: Id | None = None
+    exam_id: Id | None = None
 
     @model_validator(mode="after")
     def kind_fields(self) -> Self:
@@ -240,4 +307,101 @@ class FeedbackRequest(Contract):
 
 class FeedbackOut(FeedbackRequest):
     id: int
+    created_at: datetime
+
+
+# Administración
+
+
+Password = Annotated[RawPassword, StringConstraints(min_length=8, max_length=200)]  # MIN_PASSWORD
+Name = Annotated[str, Field(min_length=1, max_length=200)]
+
+
+class AdminUserOut(Contract):
+    id: int
+    email: str
+    full_name: str
+    role: Role
+    is_active: bool
+    created_at: datetime
+    active_sessions: int
+
+
+class AdminUserCreate(Contract):
+    email: Annotated[str, Field(max_length=320, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")]
+    full_name: Name
+    role: Role
+    password: Password
+
+
+class AdminUserUpdate(Contract):
+    full_name: Name | None = None
+    role: Role | None = None
+    is_active: bool | None = None
+
+
+class PasswordReset(Contract):
+    password: Password
+
+
+class UserRef(Contract):
+    id: int
+    email: str
+    full_name: str
+
+
+class UserStats(Contract):
+    total: int
+    active: int
+    by_role: dict[Role, int]
+
+
+class DocumentStats(Contract):
+    total: int
+    active: int
+    retired: int
+    pages: int
+    pages_without_text: int
+
+
+class DayActivity(Contract):
+    date: date
+    queries: int
+    generations: int
+    exams: int
+
+
+class ActivityStats(Contract):
+    queries: int
+    generations: int
+    exams: int
+    feedback: int
+    no_evidence: int
+    last_7_days: list[DayActivity]
+
+
+class AdminStats(Contract):
+    users: UserStats
+    documents: DocumentStats
+    activity: ActivityStats
+
+
+class AdminAnswerOut(Contract):
+    id: int
+    kind: AnswerKind
+    status: AnswerStatus
+    question: str
+    user: UserRef
+    citations: int
+    created_at: datetime
+
+
+class AdminFeedbackOut(Contract):
+    id: int
+    kind: FeedbackKind
+    rating: int | None
+    comment: str | None
+    answer_id: int | None
+    exam_id: int | None
+    user: UserRef | None
     created_at: datetime

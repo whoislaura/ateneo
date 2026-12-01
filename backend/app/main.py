@@ -8,12 +8,13 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
-from app import api, logs
+from app import admin, api, logs
 
 logs.setup()
 app = FastAPI(title="IustitIA API", version="0.1.0")
 app.include_router(api.public)
 app.include_router(api.router)
+app.include_router(admin.router)
 
 
 def error_response(status: int, code: str, message: str, details=None, headers=None):
@@ -31,7 +32,12 @@ def http_error(request: Request, exc: HTTPException) -> JSONResponse:
 
 @app.exception_handler(RequestValidationError)
 def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
-    return error_response(422, "validation_error", "Solicitud inválida.", exc.errors())
+    return error_response(
+        422,
+        "validation_error",
+        "Solicitud inválida.",
+        [{k: v for k, v in e.items() if k not in ("input", "ctx")} for e in exc.errors()],
+    )
 
 
 @app.middleware("http")

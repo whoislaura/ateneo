@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="../logo/a-simbolo-color.svg">
+<title>LexIA — guía de importación</title><link rel="stylesheet" href="lexia.css">
+<style>
+.glay{display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start}
+.gsteps{list-style:none;margin:0;padding:0;display:grid;gap:12px;position:relative}
+.gstep{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;grid-template-columns:36px 1fr 44px;gap:14px;align-items:start}
+.gstep__n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:500 13px var(--mono);border:1px solid var(--line);color:var(--ink-600)}
+.gstep.done .gstep__n{background:var(--mint);border-color:var(--mint);color:var(--ink-950)}
+.gstep.done h3{color:var(--ink-500)}
+.gstep.cur{border-color:var(--v-400);box-shadow:0 0 0 4px var(--v-50)}
+.gstep.cur .gstep__n{background:var(--v-600);border-color:var(--v-600);color:#fff}
+.gstep h3{font-size:17px;margin:2px 0 4px}
+.ent{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--v-700)}
+.docs{margin:10px 0 0;padding-left:18px;color:var(--ink-600);font-size:14px}
+.box{width:44px;height:44px;accent-color:var(--v-600);margin:0}
+.mini-cite{margin-top:12px;display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--paper)}
+@media (max-width:1100px){.glay{grid-template-columns:1fr}}
+@media (max-width:600px){.gstep{grid-template-columns:32px 1fr 36px;gap:10px;padding:14px}.box{width:32px;height:32px}}
+</style></head>
+<body data-page="guias">
+<div class="shell"><div class="main">
+<main class="page">
+  <div class="page-head"><div><p class="eyebrow">/ Guía · Comercio exterior</p><h1>Importar mercancías como MIPYME</h1>
+    <p class="muted" style="margin-top:6px;max-width:620px">Pasos para importar por medio de una entidad autorizada, con la norma que respalda cada paso.</p></div>
+    <span class="tag tag--ilus">Borrador · pasos ilustrativos sin revisar</span></div>
+  <div class="glay">
+    <ol class="gsteps">
+      <li class="gstep done"><span class="gstep__n">✓</span><div><span class="ent">Entidad: su MIPYME</span><h3>Comprobar que la mercancía está en su objeto social</h3></div><input class="box" type="checkbox" checked aria-label="Paso 1 hecho"></li>
+      <li class="gstep done"><span class="gstep__n">✓</span><div><span class="ent">Entidad: MINCEX</span><h3>Elegir una entidad importadora autorizada</h3></div><input class="box" type="checkbox" checked aria-label="Paso 2 hecho"></li>
+      <li class="gstep cur"><span class="gstep__n">3</span><div><span class="ent">Entidad: entidad importadora</span><h3>Firmar el contrato de importación</h3>
+        <ul class="docs"><li>Contrato con la entidad importadora</li><li>Documento de constitución de la MIPYME</li><li>Especificación de la mercancía</li></ul>
+        <div class="mini-cite"><span><b>Res. 166/2024 MINCEX, art. X</b></span><span class="tag tag--mod">Modificado</span></div></div><input class="box" type="checkbox" aria-label="Paso 3 hecho"></li>
+      <li class="gstep"><span class="gstep__n">4</span><div><span class="ent">Entidad: banco y entidad importadora</span><h3>Pagar y dar seguimiento a la operación</h3></div><input class="box" type="checkbox" aria-label="Paso 4 hecho"></li>
+      <li class="gstep"><span class="gstep__n">5</span><div><span class="ent">Entidad: su MIPYME</span><h3>Recibir la mercancía y registrar la operación</h3></div><input class="box" type="checkbox" aria-label="Paso 5 hecho"></li>
+    </ol>
+    <aside style="display:flex;flex-direction:column;gap:16px;position:sticky;top:24px">
+      <div class="card"><div style="display:flex;justify-content:space-between;font-size:14px"><b>2 de 5 pasos</b><span class="mono">40%</span></div>
+        <div class="progress" style="margin:10px 0"><i style="width:40%"></i></div>
+        <p class="muted" style="font-size:13px">Su progreso se guarda en este dispositivo y funciona sin conexión.</p></div>
+      <a class="btn btn--primary" href="consulta.html">Preguntar sobre esta guía</a>
+      <div class="legal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Orientación informativa; no sustituye el criterio de un abogado o contador.</div>
+    </aside>
+  </div>
+</main>
+</div></div>
+<script src="shell.js"></script>
+</body></html>

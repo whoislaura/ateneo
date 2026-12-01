@@ -17,7 +17,8 @@ from app.rag.answer import (
     Provider,
     build_prompt,
     cite_reply,
-    claim_before,
+    claim_in_line,
+    release_connection,
     retrieve,
 )
 from app.rag.index import content_terms
@@ -44,10 +45,7 @@ INSTRUCTIONS = {
 
 SYSTEM_PROMPT = """Eres IustitIA, asistente académico de la Licenciatura en Derecho.
 Genera material de estudio en español usando únicamente los fragmentos del corpus que recibes.
-- No uses conocimiento externo ni supongas datos ausentes en los fragmentos.
-- Cada afirmación debe terminar con la marca del fragmento que la respalda, copiada de su \
-encabezado, por ejemplo [F1]. Una marca por corchete.
-- Usa solo marcas que aparecen en los fragmentos.
+{rules}
 - Responde solo con el material, sin introducción ni comentarios.
 - Si los fragmentos no permiten generarlo, responde exactamente: {not_found}
 Formato: {instructions}"""
@@ -58,7 +56,9 @@ TABLE_SEPARATOR = re.compile(r":?-+:?")
 
 
 def system_prompt(format: str) -> str:
-    return SYSTEM_PROMPT.format(not_found=NOT_FOUND, instructions=INSTRUCTIONS[format])
+    return SYSTEM_PROMPT.format(
+        rules=answer.RULES, not_found=NOT_FOUND, instructions=INSTRUCTIONS[format]
+    )
 
 
 def fake_provider(system: str, user: str) -> str:
@@ -90,12 +90,6 @@ def fake_provider(system: str, user: str) -> str:
 
 # El proveedor real es el mismo de CU-01 (con su envoltorio de rotación de claves, si lo tiene).
 PROVIDERS: dict[str, Provider] = {"fake": fake_provider, "openai": answer.PROVIDERS["openai"]}
-
-
-def claim_in_line(text: str, position: int) -> str:
-    """Afirmación de una marca dentro de su línea o celda, no de las anteriores."""
-    start = max(text.rfind("\n", 0, position), text.rfind("|", 0, position)) + 1
-    return claim_before(text[start:], position - start)
 
 
 def well_formed(format: str, content: str) -> bool:
@@ -158,6 +152,7 @@ def generate_material(
     }
     if not passages:
         return result
+    release_connection(source)
     reply = re.sub(r"\[\d+\]", "", provider(instructions, build_prompt(prompt, passages)))
     cited = result | cite_reply(source, passages, reply, claim_in_line)
     if cited["status"] == "answered" and not well_formed(format, cited["answer"]):

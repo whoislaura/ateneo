@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="../logo/a-simbolo-color.svg">
+<title>LexIA — inicio</title><link rel="stylesheet" href="lexia.css">
+<style>
+.hero-q{position:relative;overflow:hidden;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:16px}
+.hero-q > *{position:relative;z-index:1}
+.hero-q h1{font-size:clamp(26px,3vw,34px);color:#fff}
+.hero-q .chip{background:rgba(255,255,255,.06);border-color:var(--line-dark);color:var(--ink-200)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.lay{display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:start}
+.lay > *,.cols > *{min-width:0}
+.norms{display:grid;gap:10px}
+.norm{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:500;padding:12px 0;border-top:1px solid var(--line)}
+.norm:first-of-type{border-top:0}
+.alert{border-left:3px solid #D99A1E}
+@media (max-width:1100px){.lay{grid-template-columns:1fr}}
+@media (max-width:700px){.cols{grid-template-columns:1fr}.hero-q{padding:20px;border-radius:16px}}
+</style></head>
+<body data-page="inicio">
+<div class="shell"><div class="main">
+<main class="page">
+  <section class="hero-q dark">
+    <div class="glow"></div>
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+      <h1>Buenos días, María</h1>
+      <span class="ref" style="background:transparent;color:var(--ink-300);border-color:var(--line-dark)">Fecha de referencia · 25/11/2026</span>
+    </div>
+    <form class="ask" action="consulta.html"><textarea aria-label="Su pregunta" placeholder="Escriba su duda como se la contaría a un colega…"></textarea><button class="send" aria-label="Preguntar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+    <div class="chips"><a class="chip" href="consulta.html">¿Puedo importar directamente?</a><a class="chip" href="consulta.html">¿Qué impuestos paga una MIPYME?</a><a class="chip" href="sin-sustento.html">¿Cómo registro una marca?</a></div>
+  </section>
+
+  <div class="lay">
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="cols">
+        <article class="card">
+          <p class="eyebrow" style="color:var(--mint-ink)">/ Guía en curso</p>
+          <h3>Importar mercancías como MIPYME</h3>
+          <div style="display:flex;justify-content:space-between;margin:14px 0 8px;font-size:14px"><span class="muted">Siguiente: firmar el contrato de importación</span><span class="mono">3/6</span></div>
+          <div class="progress"><i style="width:40%"></i></div>
+          <a class="btn btn--line btn--sm" style="margin-top:16px" href="guia.html">Continuar</a>
+        </article>
+        <article class="card alert">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><p class="eyebrow" style="color:var(--mod)">/ Aviso de vigencia</p><span class="tag tag--mod">Modificado</span></div>
+          <h3>Una cita de su historial cambió</h3>
+          <p class="muted" style="margin-top:8px;font-size:14px">Res. 166/2024 MINCEX, art. X tiene una modificación posterior. Revise la respuesta del 24/11.</p>
+          <a class="btn btn--line btn--sm" style="margin-top:16px" href="consulta.html">Revisar</a>
+        </article>
+      </div>
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h3>Consultas recientes</h3><a href="#" style="font-size:14px;color:var(--v-700);font-weight:600">Ver todas</a></div>
+        <ul class="list" style="margin-top:8px">
+          <li><div class="q"><b><a href="consulta.html">¿Puedo importar mercancías directamente siendo MIPYME?</a></b><span>24/11/2026 · 10:42</span></div><span class="tag tag--v">2 citas</span></li>
+          <li><div class="q"><b><a href="consulta.html">¿Qué documentos pide la entidad importadora?</a></b><span>22/11/2026 · 16:05</span></div><span class="tag tag--v">3 citas</span></li>
+          <li><div class="q"><b><a href="sin-sustento.html">¿Cuánto cuesta registrar una marca?</a></b><span>20/11/2026 · 09:18</span></div><span class="tag tag--gris">Sin sustento</span></li>
+        </ul>
+      </section>
+    </div>
+    <aside class="card">
+      <h3>Normas cargadas</h3>
+      <p class="muted" style="font-size:13px;margin:4px 0 8px">LexIA solo responde con estas normas.</p>
+      <div class="norm">Decreto-Ley 88/2024<span class="tag tag--ok">Vigente</span></div>
+      <div class="norm">Ley 113/2012 del Sistema Tributario<span class="tag tag--ok">Vigente</span></div>
+      <div class="norm">Res. 166/2024 MINCEX<span class="tag tag--ok">Vigente</span></div>
+    </aside>
+  </div>
+  <div class="legal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Orientación informativa; no sustituye el criterio de un abogado o contador.</div>
+</main>
+</div></div>
+<script src="shell.js"></script>
+</body></html>

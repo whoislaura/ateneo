@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.error import URLError
 
 import pytest
 from alembic import command
@@ -21,13 +22,17 @@ from app.models import (
     Citation,
     Document,
     DocumentStatus,
+    Feedback,
     HistoryAction,
     HistoryEntry,
     Page,
     PageStatus,
     Role,
+    User,
 )
 from app.rag import vector
+from app.rag.answer import PROVIDERS
+from app.rag.generate import PROVIDERS as GEN_PROVIDERS
 from app.rag.ingestion import DocumentMetadata, extract_pdf
 from app.rag.sample import create_sample
 
@@ -103,6 +108,8 @@ def factory(monkeypatch):
 
     # pgvector no existe en SQLite: se sustituye solo la recuperación, no el adaptador.
     monkeypatch.setattr(vector, "search", search)
+    # SQLite no tiene texto completo de PostgreSQL; la prueba cubre la API, no la recuperación.
+    monkeypatch.setenv("ATENEO_RETRIEVAL", "vector")
     monkeypatch.delenv("ATENEO_LLM_PROVIDER", raising=False)
     return factory
 
@@ -231,6 +238,81 @@ def test_history_lists_only_own_study_actions_in_order(client, factory):
     ]
 
 
+def test_delete_history_entry_removes_answer_and_keeps_feedback(client, factory):
+    student = client.headers_for[Role.STUDENT]
+    answer = ask(client, question="¿Qué conserva la biblioteca?").json()
+    feedback = client.post(
+        "/api/v1/feedback",
+        json={"kind": "rating", "rating": 5, "answer_id": answer["id"]},
+        headers=student,
+    )
+    assert feedback.status_code == 201
+    [entry] = client.get("/api/v1/history", headers=student).json()
+
+    path = f"/api/v1/history/{entry['id']}"
+    assert client.delete(path, headers=client.headers_for[Role.TEACHER]).status_code == 404
+    assert client.delete(path, headers=client.headers_for[Role.ADMIN]).status_code == 403
+    assert client.delete(path, headers=student).status_code == 204
+    assert client.get("/api/v1/history", headers=student).json() == []
+    assert client.get(f"/api/v1/answers/{answer['id']}", headers=student).status_code == 404
+    assert client.delete(path, headers=student).status_code == 404
+
+    with factory() as db:
+        assert db.get(Feedback, feedback.json()["id"]).answer_id is None
+        assert db.scalar(select(func.count()).select_from(Citation)) == 0
+
+
+def test_clear_history_keeps_documents_and_exams(client, factory):
+    student = client.headers_for[Role.STUDENT]
+    for _ in range(2):
+        assert ask(client, question="¿Qué conserva la biblioteca?").status_code == 201
+    generated = client.post(
+        "/api/v1/generations",
+        json={"format": "summary", "prompt": "Resume el préstamo."},
+        headers=student,
+    )
+    assert generated.status_code == 201
+    with factory() as db:
+        user = db.scalar(select(User).where(User.email == "student@ateneo.cu"))
+        db.add_all(
+            [
+                HistoryEntry(
+                    user_id=user.id, action=HistoryAction.DOCUMENT_UPLOAD, summary="Carga"
+                ),
+                HistoryEntry(user_id=user.id, action=HistoryAction.EXAM, summary="Examen"),
+            ]
+        )
+        db.commit()
+
+    admin = client.headers_for[Role.ADMIN]
+    assert client.delete("/api/v1/history", headers=admin).status_code == 403
+    assert client.delete("/api/v1/history", headers=student).status_code == 204
+    assert client.get("/api/v1/history", headers=student).json() == []
+    with factory() as db:
+        actions = set(db.scalars(select(HistoryEntry.action)))
+        assert actions == {HistoryAction.DOCUMENT_UPLOAD, HistoryAction.EXAM}
+        assert db.scalar(select(func.count()).select_from(Answer)) == 0
+        assert db.scalar(select(func.count()).select_from(Citation)) == 0
+
+
+def test_query_mode_is_optional_and_validated(client):
+    question = "¿Qué conserva la biblioteca?"
+    brief = ask(client, question=question, mode="breve").json()
+    assert brief["content"] == f"{SENTENCE} [1]" and "mode" not in brief
+    response = ask(client, question=question, mode="desarrollada")
+    assert response.status_code == 201
+    body = response.json()
+    assert body["status"] == "answered" and "mode" not in body
+    content = body["content"]
+    assert content.startswith("## Planteamiento\n") and "## Límites del corpus" in content
+    [citation] = body["citations"]
+    assert citation["quote"] == TEXT[citation["start"] : citation["end"]] == SENTENCE
+    for mode in ("larga", "", None, 1):
+        response = ask(client, question=question, mode=mode)
+        assert response.status_code == 422, mode
+        assert response.json()["error"]["code"] == "validation_error"
+
+
 def test_query_roles_and_validation(client):
     assert client.post("/api/v1/queries", json={"question": "x"}).status_code == 401
     assert ask(client, Role.ADMIN, question="x").status_code == 403
@@ -248,12 +330,16 @@ def test_query_roles_and_validation(client):
 
 def test_rag_failure_is_503_and_persists_nothing(client, factory, monkeypatch):
     monkeypatch.setenv("ATENEO_LLM_PROVIDER", "openai")
-    monkeypatch.delenv("ATENEO_LLM_API_KEY", raising=False)
+    monkeypatch.setenv("ATENEO_LLM_API_KEY", "k")
+    monkeypatch.setenv("ATENEO_LLM_MODEL", "m")
+
+    def down(*args, **kwargs):
+        raise URLError("sin red")
+
+    monkeypatch.setattr("app.rag.answer.urllib.request.urlopen", down)
     response = ask(client, question="¿Qué conserva la biblioteca?")
     assert response.status_code == 503
     assert response.json()["error"]["code"] == "service_unavailable"
-    monkeypatch.setenv("ATENEO_LLM_PROVIDER", "otro")
-    assert ask(client, question="¿Qué conserva la biblioteca?").status_code == 503
     with factory() as db:
         assert db.scalar(select(func.count()).select_from(Answer)) == 0
 
@@ -378,3 +464,35 @@ def test_postgres_query_end_to_end(monkeypatch, tmp_path):
         app.dependency_overrides.clear()
         engine.dispose()
         command.downgrade(config, "base")
+
+
+@pytest.mark.parametrize(
+    ("path", "body"),
+    [
+        ("/api/v1/queries", {"question": "¿Qué conserva la biblioteca?"}),
+        ("/api/v1/generations", {"format": "summary", "prompt": "catálogo de leyes"}),
+    ],
+)
+def test_provider_call_holds_no_transaction(client, factory, monkeypatch, path, body):
+    """B2: durante la llamada al LLM la sesión no retiene transacción ni conexión del pool."""
+    sessions, states = [], []
+
+    def override():
+        with factory() as db:
+            sessions.append(db)
+            yield db
+
+    app.dependency_overrides[get_db] = override
+
+    def spy(system, user):
+        states.append([db.in_transaction() for db in sessions])
+        return TEXT
+
+    monkeypatch.setitem(PROVIDERS, "spy", spy)
+    monkeypatch.setitem(GEN_PROVIDERS, "spy", spy)
+    monkeypatch.setenv("ATENEO_LLM_PROVIDER", "spy")
+    response = client.post(path, json=body, headers=client.headers_for[Role.STUDENT])
+    assert response.status_code == 201, response.text
+    assert states == [[False]]
+    with factory() as db:
+        assert db.scalar(select(func.count()).select_from(HistoryEntry)) == 1

@@ -1,15 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { api, errorMessage, type Answer, type Citation, type GenerationFormat, type GenerationRequest } from './api'
+import { api, errorMessage, formatLabels as formats, type Answer, type Citation, type GenerationFormat, type GenerationRequest } from './api'
 import { Citations, MarkedText } from './consulta'
 import { CorpusOptions } from './CorpusOptions'
-
-const formats: Record<GenerationFormat, string> = {
-  summary: 'Resumen',
-  outline: 'Esquema',
-  table: 'Cuadro comparativo',
-  diagram: 'Diagrama de texto',
-}
 
 type Marked = { citas: Citation[]; onSelect: (position: number) => void }
 
@@ -18,6 +11,7 @@ export function Generacion() {
   const [answer, setAnswer] = useState<Answer | null>(null)
   const [error, setError] = useState('')
   const [selected, setSelected] = useState<number | null>(null)
+  const [selectedYear, setSelectedYear] = useState('')
   const [subject, setSubject] = useState('')
   const focusRef = useRef<HTMLElement>(null)
 
@@ -53,8 +47,8 @@ export function Generacion() {
   return (
     <>
       <h1>Generación de material</h1>
-      <form onSubmit={submit} aria-busy={state === 'loading'}>
-        <fieldset>
+      <form className="card" onSubmit={submit} aria-busy={state === 'loading'}>
+        <fieldset className="options">
           <legend>Formato</legend>
           {Object.entries(formats).map(([value, label]) => (
             <label key={value} className="choice">
@@ -66,7 +60,10 @@ export function Generacion() {
         <div className="fields">
           <label>
             Año
-            <select name="year" defaultValue="">
+            <select name="year" value={selectedYear} onChange={(e) => {
+              setSelectedYear(e.target.value)
+              setSubject('')
+            }}>
               <option value="">Todos</option>
               {[1, 2, 3, 4].map((value) => <option key={value} value={value}>{value}.º año</option>)}
             </select>
@@ -77,10 +74,10 @@ export function Generacion() {
           </label>
           <label>
             Tema
-            <input name="topic" list="gen-temas" maxLength={200} />
+            <input key={selectedYear} name="topic" list="gen-temas" maxLength={200} />
           </label>
         </div>
-        <CorpusOptions subjectsId="gen-asignaturas" topicsId="gen-temas" subject={subject} />
+        <CorpusOptions year={selectedYear} subjectsId="gen-asignaturas" topicsId="gen-temas" subject={subject} />
         <label>
           Contenido a sintetizar (tema o pregunta)
           <textarea
@@ -91,9 +88,9 @@ export function Generacion() {
         <button type="submit" disabled={state === 'loading'}>Generar</button>
       </form>
 
-      <p role="status" className="note">{state === 'loading' ? 'Generando a partir del corpus…' : ''}</p>
+      <p role="status" className="loading">{state === 'loading' ? 'Generando a partir del corpus…' : ''}</p>
 
-      {state === 'idle' && <p className="note">Aún no has generado material.</p>}
+      {state === 'idle' && <p className="empty">Aún no has generado material.</p>}
 
       {state === 'error' && (
         <p id="generacion-error" className="status error" role="alert" tabIndex={-1} ref={(el) => { focusRef.current = el }}>{error}</p>
@@ -108,7 +105,7 @@ export function Generacion() {
             ? <p className="status">{answer.content || 'El corpus no contiene material que respalde este contenido.'}</p>
             : <Material answer={answer} {...marked} />}
           {answer.citations.length > 0 && <Citations citas={answer.citations} selected={selected} onSelect={setSelected} />}
-          <Link to={`/feedback?answer_id=${answer.id}`}>Enviar feedback de esta respuesta</Link>
+          <Link className="feedback-link" to={`/feedback?answer_id=${answer.id}`}>Enviar feedback de esta respuesta</Link>
         </section>
       )}
     </>
@@ -118,7 +115,7 @@ export function Generacion() {
 const lines = (content: string) => content.split('\n').filter((line) => line.trim())
 
 /** Renderiza `content` según la estructura del formato (docs/api-contract.md, CU-02). */
-function Material({ answer, ...marked }: { answer: Answer } & Marked) {
+export function Material({ answer, ...marked }: { answer: Answer } & Marked) {
   const rows = lines(answer.content)
   if (answer.kind === 'outline') return <Outline items={outline(rows)} {...marked} />
   if (answer.kind === 'table') return <Table rows={rows} caption={answer.question} {...marked} />
@@ -159,21 +156,23 @@ function Outline({ items, ...marked }: { items: Item[] } & Marked) {
 function Table({ rows, caption, ...marked }: { rows: string[]; caption: string } & Marked) {
   const [header, , ...body] = rows.map((row) => row.trim().replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim()))
   return (
-    <table>
-      <caption>{caption}</caption>
-      <thead>
-        <tr>{header.map((cell, i) => <th key={i} scope="col">{cell}</th>)}</tr>
-      </thead>
-      <tbody>
-        {body.map((row, r) => (
-          <tr key={r}>
-            {row.map((cell, i) => i === 0
-              ? <th key={i} scope="row"><MarkedText text={cell} {...marked} /></th>
-              : <td key={i}><MarkedText text={cell} {...marked} /></td>)}
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="table-wrap" role="region" aria-label={caption} tabIndex={0}>
+      <table>
+        <caption>{caption}</caption>
+        <thead>
+          <tr>{header.map((cell, i) => <th key={i} scope="col">{cell}</th>)}</tr>
+        </thead>
+        <tbody>
+          {body.map((row, r) => (
+            <tr key={r}>
+              {row.map((cell, i) => i === 0
+                ? <th key={i} scope="row"><MarkedText text={cell} {...marked} /></th>
+                : <td key={i}><MarkedText text={cell} {...marked} /></td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
 
