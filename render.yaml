@@ -2,7 +2,7 @@
 # La base es externa (Neon con pgvector): la gratuita de Render caduca a los 30 días.
 services:
   - type: web
-    name: ateneo-api
+    name: iustitia-api
     runtime: docker
     plan: free
     rootDir: backend
@@ -36,7 +36,7 @@ services:
         value: "20"
 
   - type: web
-    name: ateneo-web
+    name: iustitia-web
     runtime: static
     rootDir: frontend
     buildCommand: npm ci && npm run build
@@ -58,7 +58,7 @@ services:
       # Mismo origen para el navegador: sin CORS. Si Render asigna otra URL a la API, cambiarla aquí.
       - type: rewrite
         source: /api/*
-        destination: https://ateneo-api.onrender.com/api/*
+        destination: https://iustitia-api.onrender.com/api/*
       - type: rewrite
         source: /*
         destination: /index.html

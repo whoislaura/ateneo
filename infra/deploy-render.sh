@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 # Despliega en la demo de Render el commit actual (HEAD).
-# Render vigila la rama `main` del repositorio enlazado y despliega cada push; este script
+# Con GitHub conectado y Auto-Deploy activo, Render despliega cada push; este script
 # comprueba el código, enseña qué se va a subir, pide confirmación y hace el push (nunca forzado).
 # Las migraciones (alembic upgrade head) las ejecuta la propia API al arrancar en Render.
 #
 # Uso: infra/deploy-render.sh [--sin-pruebas]
 # Variables opcionales:
-#   ATENEO_DEPLOY_REPO    repositorio que vigila Render (git@github.com:xcaim04/ateneo.git)
+#   ATENEO_DEPLOY_REPO    repositorio que vigila Render (git@github.com:whoislaura/iustitia.git)
 #   ATENEO_DEPLOY_BRANCH  rama que vigila Render (main)
-#   ATENEO_DEPLOY_URL     URL pública de la web (https://ateneo-web.onrender.com)
+#   ATENEO_DEPLOY_URL     URL pública de la web (https://iustitia-web.onrender.com)
 set -euo pipefail
 
-REPO=${ATENEO_DEPLOY_REPO:-git@github.com:xcaim04/ateneo.git}
+REPO=${ATENEO_DEPLOY_REPO:-git@github.com:whoislaura/iustitia.git}
 BRANCH=${ATENEO_DEPLOY_BRANCH:-main}
-URL=${ATENEO_DEPLOY_URL:-https://ateneo-web.onrender.com}
+URL=${ATENEO_DEPLOY_URL:-https://iustitia-web.onrender.com}
 cd "$(git rev-parse --show-toplevel)"
 
 if [[ -n $(git status --porcelain) ]]; then
@@ -50,7 +50,7 @@ read -rp "¿Desplegar $(git rev-parse --short HEAD) en $REPO ($BRANCH)? [s/N] " 
 [[ $answer == [sS] ]] || { echo "Cancelado."; exit 1; }
 
 git push "$REPO" "HEAD:refs/heads/$BRANCH"
-echo "Push hecho. Render construye y despliega en unos 5-10 minutos (pestaña Events del servicio)."
+echo "Push hecho. Con la conexión pública actual, inicia Manual Deploy en ambos servicios de Render."
 echo "Cuando termine, comprueba la demo con el smoke (pide la cuenta de profesor):"
 echo "  export ATENEO_SMOKE_EMAIL=profesor@... ; read -rs ATENEO_SMOKE_PASSWORD && export ATENEO_SMOKE_PASSWORD"
 echo "  python infra/smoke.py $URL"

@@ -7,7 +7,7 @@ from getpass import getpass
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-BASE = "https://ateneo-web.onrender.com/api/v1"
+BASE = "https://iustitia-web.onrender.com/api/v1"
 MODE = sys.argv[1] if len(sys.argv) > 1 else "breve"
 QUESTION = sys.argv[2] if len(sys.argv) > 2 else "¿Dónde aparece azafrán y qué dice el catálogo?"
 

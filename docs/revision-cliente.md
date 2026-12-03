@@ -6,7 +6,7 @@ Casos de uso del MVP ([alcance](scope.md)): CU-00 acceso, CU-01 consulta, CU-02 
 
 ## Preparación (día anterior y 30 min antes)
 
-- [ ] **Entorno principal:** demo en Render, https://ateneo-web.onrender.com. La API se duerme tras 15 min sin uso y tarda alrededor de 1 min en despertar: abrir la web 10–15 min antes, esperar a que el pie muestre «Conexión disponible.» y hacer una consulta de prueba. Volver a usarla cada pocos minutos si la reunión se retrasa.
+- [ ] **Entorno principal:** demo en Render, https://iustitia-web.onrender.com. La API se duerme tras 15 min sin uso y tarda alrededor de 1 min en despertar: abrir la web 10–15 min antes, esperar a que el pie muestre «Conexión disponible.» y hacer una consulta de prueba. Volver a usarla cada pocos minutos si la reunión se retrasa.
 - [ ] **Cuentas:** `admin@upr.edu.cu`, `profe@upr.edu.cu` y `estudiante@upr.edu.cu`. Las contraseñas las tiene el equipo fuera del repositorio; no proyectarlas ni dictarlas. Probar cada una antes: 5 intentos fallidos bloquean esa cuenta 15 min, y en Render el límite por IP es común a todos los usuarios de la demo.
 - [ ] **Corpus:** entrar como profesor, abrir **Corpus** y comprobar que `muestra-a` y `muestra-b` aparecen en «Material registrado» con los metadatos de [Corpus de muestra](demo.md#corpus-de-muestra). Tener también los PDF de muestra generados en el equipo del presentador para la subida en vivo.
 - [ ] **Datos limpios:** como estudiante, vaciar el historial de ensayos previos con «Borrar todo el historial» si conviene empezar de cero.

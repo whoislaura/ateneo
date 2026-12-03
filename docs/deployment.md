@@ -16,9 +16,9 @@ El trabajo se hace en ramas cortas que se integran directamente en `main` median
 | Push a `main` (PR integrado) | `Deploy` (`deploy.yml`) | CI → imágenes en GHCR → despliegue al entorno `production` |
 | Push a `staging` (solo si se activa la preproducción) | `Deploy` (`deploy.yml`) | CI → imágenes en GHCR → despliegue al entorno `staging` |
 
-`Deploy` publica `ghcr.io/<propietario>/<repositorio>/api:<sha>` y `.../web:<sha>` (hoy `ghcr.io/whoislaura/ateneo`), derivados de `github.repository` en minúsculas, con el `GITHUB_TOKEN`; tras transferir el repositorio no hay que tocar el workflow. El paso SSH se omite con un aviso (sin fallar) mientras el entorno no tenga todas las variables y secretos de la tabla de [entornos](#entornos-de-github).
+`Deploy` publica `ghcr.io/<propietario>/<repositorio>/api:<sha>` y `.../web:<sha>` (hoy `ghcr.io/whoislaura/iustitia`), derivados de `github.repository` en minúsculas, con el `GITHUB_TOKEN`; tras transferir el repositorio no hay que tocar el workflow. El paso SSH se omite con un aviso (sin fallar) mientras el entorno no tenga todas las variables y secretos de la tabla de [entornos](#entornos-de-github).
 
-En el servidor, el despliegue copia `compose.yaml`, `compose.prod.yaml`, `infra/db/init.sql` e `infra/backup.sh` a `DEPLOY_PATH`, ejecuta `docker compose pull` y `up -d --wait` con `IMAGE_TAG=<sha>` (la API migra la base al arrancar) y comprueba `/api/v1/health` a través de la web. `compose.prod.yaml` sustituye la construcción local por las imágenes publicadas. Para operar a mano en el servidor: `IMAGE_TAG=<sha> docker compose -f compose.yaml -f compose.prod.yaml <comando>`; el sha desplegado aparece en `docker compose images`. Si el repositorio ya no es `whoislaura/ateneo`, añadir al `.env` del servidor `IMAGE_REPO=ghcr.io/<propietario>/<repositorio>` en minúsculas (el despliegue automático ya lo exporta).
+En el servidor, el despliegue copia `compose.yaml`, `compose.prod.yaml`, `infra/db/init.sql` e `infra/backup.sh` a `DEPLOY_PATH`, ejecuta `docker compose pull` y `up -d --wait` con `IMAGE_TAG=<sha>` (la API migra la base al arrancar) y comprueba `/api/v1/health` a través de la web. `compose.prod.yaml` sustituye la construcción local por las imágenes publicadas. Para operar a mano en el servidor: `IMAGE_TAG=<sha> docker compose -f compose.yaml -f compose.prod.yaml <comando>`; el sha desplegado aparece en `docker compose images`. Si el repositorio ya no es `whoislaura/iustitia`, añadir al `.env` del servidor `IMAGE_REPO=ghcr.io/<propietario>/<repositorio>` en minúsculas (el despliegue automático ya lo exporta).
 
 ### Entorno de preproducción (opcional)
 
@@ -155,11 +155,13 @@ Settings → Rules (o Branches), para `main` (y `staging` si se activa la prepro
 
 ## Demo en Render
 
+Servicios actuales: [web](https://iustitia-web.onrender.com) y API `https://iustitia-api.onrender.com`, desde `whoislaura/iustitia` (`main`). La web está publicada; la API necesita `DATABASE_URL` y las credenciales de IA en **Environment**. La conexión pública actual requiere **Manual Deploy → Deploy latest commit** en cada servicio después de integrar cambios. Un Blueprint es una alternativa para nuevas instalaciones; no hace falta crear otro para estos servicios.
+
 Entorno gratuito para enseñar la aplicación al cliente; no sustituye a producción. `render.yaml` define la API (Docker) y la web (sitio estático que reenvía `/api/*` a la API, así no hace falta CORS). La base es PostgreSQL de [Neon](https://neon.tech), que incluye pgvector; la gratuita de Render caduca a los 30 días.
 
 1. En Neon, crear un proyecto y copiar su cadena de conexión cambiando el esquema a `postgresql+psycopg://` (conservar `?sslmode=require`).
 2. En Render: *New* → *Blueprint*, elegir el repositorio y rellenar `DATABASE_URL` con esa cadena. La API migra la base al arrancar.
-3. Si Render no asigna `https://ateneo-api.onrender.com` a la API (nombre ocupado), corregir el destino de `/api/*` en `render.yaml`.
+3. Si Render no asigna `https://iustitia-api.onrender.com` a la API (nombre ocupado), corregir el destino de `/api/*` en `render.yaml`.
 4. El plan gratuito no da consola: crear las cuentas desde un equipo local contra la base de Neon:
 
    ```sh
@@ -169,7 +171,7 @@ Entorno gratuito para enseñar la aplicación al cliente; no sustituye a producc
 
 5. Crear también una cuenta `teacher` para el smoke, cargar el corpus de muestra y comprobar el flujo completo (abajo); después, seguir [la guía de demostración](demo.md).
 
-IA: el modelo de lenguaje es real, vía [OpenRouter](https://openrouter.ai) (`ATENEO_LLM_MODEL` en `render.yaml`, un modelo `:free`; si un modelo falla, la causa queda en el log `ai_error`, visible en la pestaña Logs del panel). La clave (`ATENEO_LLM_API_KEYS`) se pone en Render → `ateneo-api` → *Environment*; nunca en el repositorio. Los modelos gratuitos admiten 20 peticiones por minuto y 50 al día por cuenta (1000 tras una compra única de 10 USD); las peticiones fallidas también cuentan, y varias claves de la misma cuenta no suman cuota. Al agotarse, consulta y generación responden 503. Los embeddings siguen en `fake`: pasar a unos reales obliga a resubir el corpus. Para volver al modo sin red, `ATENEO_LLM_PROVIDER=fake`.
+IA: el modelo de lenguaje es real, vía [OpenRouter](https://openrouter.ai) (`ATENEO_LLM_MODEL` en `render.yaml`, un modelo `:free`; si un modelo falla, la causa queda en el log `ai_error`, visible en la pestaña Logs del panel). La clave (`ATENEO_LLM_API_KEYS`) se pone en Render → `iustitia-api` → *Environment*; nunca en el repositorio. Los modelos gratuitos admiten 20 peticiones por minuto y 50 al día por cuenta (1000 tras una compra única de 10 USD); las peticiones fallidas también cuentan, y varias claves de la misma cuenta no suman cuota. Al agotarse, consulta y generación responden 503. Los embeddings siguen en `fake`: pasar a unos reales obliga a resubir el corpus. Para volver al modo sin red, `ATENEO_LLM_PROVIDER=fake`.
 
 Límites: la API se duerme tras 15 minutos sin uso y tarda alrededor de un minuto en despertar, así que conviene abrirla antes de la reunión.
 
@@ -180,8 +182,8 @@ Dos scripts que solo usan HTTPS contra la URL pública (sirven también donde la
 ```sh
 export ATENEO_SMOKE_EMAIL=profesor@upr.edu.cu
 read -rs ATENEO_SMOKE_PASSWORD && export ATENEO_SMOKE_PASSWORD
-uv run --project backend python infra/demo_corpus.py https://ateneo-web.onrender.com
-python infra/smoke.py https://ateneo-web.onrender.com
+uv run --project backend python infra/demo_corpus.py https://iustitia-web.onrender.com
+python infra/smoke.py https://iustitia-web.onrender.com
 ```
 
 - `infra/demo_corpus.py` genera los PDF con `app.rag.sample` (ReportLab, dependencia de desarrollo) y sube `muestra-a` y `muestra-b` con los metadatos de su JSON. Es idempotente: si el documento ya existe (409) lo sustituye con `PUT`, que reindexa y lo reactiva si estaba retirado. `--con-inyeccion` añade `muestra-c`, el documento con una instrucción incrustada para QA; no conviene en una demo.
