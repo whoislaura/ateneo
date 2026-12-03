@@ -154,7 +154,7 @@ Los tres modos hacen **una sola llamada** al modelo para responder (el chat aña
 ## 8. Despliegue
 
 - **Servidor de la universidad (producción).** Docker Compose con tres servicios (`db`, `api`, `web`). Cada push a `main` pasa CI, publica las imágenes en GHCR y se despliega por SSH. Incluye registros en JSON y copias de seguridad (`infra/backup.sh`).
-- **Demo pública.** Render (API y web) más PostgreSQL gestionado en Neon, con un modelo gratuito de OpenRouter (`nvidia/nemotron-3-ultra-550b-a55b:free`): https://ateneo-web.onrender.com
+- **Demo pública (API pendiente de credenciales).** Render (API y web) más PostgreSQL gestionado en Neon, con un modelo gratuito de OpenRouter (`nvidia/nemotron-3-ultra-550b-a55b:free`): https://iustitia-web.onrender.com
 - **Local.** `docker compose up --build --wait` levanta todo en http://localhost:8080 sin claves, con el proveedor `fake`.
 
 Instrucciones completas en el [README](../README.md) y en [despliegue](deployment.md).

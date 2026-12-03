@@ -4,10 +4,10 @@ Cómo poner en marcha la demo, en Render o en local, y un recorrido rápido para
 
 ## Demo en Render
 
-Entorno ya desplegado en https://ateneo-web.onrender.com (montaje en [despliegue](deployment.md#demo-en-render)). Tiene las cuentas `admin@upr.edu.cu`, `profe@upr.edu.cu` y `estudiante@upr.edu.cu` y el corpus de muestra cargado; las contraseñas las guarda el equipo fuera del repositorio.
+Web publicada en https://iustitia-web.onrender.com (montaje en [despliegue](deployment.md#demo-en-render)). La nueva API está pendiente de configurar PostgreSQL y la IA. Antes de una demo completa, configurar las credenciales, crear las cuentas de prueba y cargar el corpus. No asumir que existen las cuentas o los datos del despliegue anterior.
 
 - La API se duerme tras 15 min sin uso y tarda alrededor de 1 min en despertar. Abrir la web antes de usarla y esperar a que el pie muestre «Conexión disponible.».
-- Comprobación: `curl -s https://ateneo-web.onrender.com/api/v1/health`.
+- Comprobación: `curl -s https://iustitia-web.onrender.com/api/v1/health`.
 - Si falta el corpus, subirlo como profesor según [Corpus de muestra](#corpus-de-muestra).
 
 ## Demo local con Docker

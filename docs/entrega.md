@@ -51,7 +51,7 @@ Editar `.env`:
 - Borrar la línea `DATABASE_URL` (solo sirve fuera de Docker).
 - `WEB_PORT`: puerto local al que apuntará el proxy HTTPS (8080 por defecto).
 - `ATENEO_TRUSTED_PROXY_HOPS=2` si el proxy HTTPS añade `X-Forwarded-For` (los ejemplos de abajo lo hacen); ver [límite de intentos](deployment.md#límite-de-intentos-de-login).
-- `IMAGE_REPO=ghcr.io/<propietario>/<repositorio>` en minúsculas (opción A, si el repositorio ya no es `whoislaura/ateneo`).
+- `IMAGE_REPO=ghcr.io/<propietario>/<repositorio>` en minúsculas (opción A, si el repositorio ya no es `whoislaura/iustitia`).
 - Proveedor IA: ver [apartado 5](#5-cambiar-el-proveedor-de-ia). Sin claves funciona con `fake`, que no sirve para uso real.
 
 No hay más secretos de aplicación: los tokens de sesión son aleatorios y se guardan en la base.
@@ -198,7 +198,7 @@ Después de transferir:
 Si el cliente prefiere su propia copia y el original se conserva:
 
 ```sh
-git clone --mirror https://github.com/whoislaura/ateneo.git
+git clone --mirror https://github.com/whoislaura/iustitia.git
 cd ateneo.git
 git push --mirror https://<servidor>/<organización>/ateneo.git
 ```

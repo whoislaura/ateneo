@@ -17,7 +17,7 @@ from urllib.request import Request, urlopen
 
 LIMIT = 20 * 1024 * 1024
 folder = Path(sys.argv[1])
-base = (sys.argv[2] if len(sys.argv) > 2 else "https://ateneo-api.onrender.com").rstrip("/")
+base = (sys.argv[2] if len(sys.argv) > 2 else "https://iustitia-api.onrender.com").rstrip("/")
 api = base + "/api/v1"
 
 

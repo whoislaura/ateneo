@@ -7,7 +7,7 @@ from getpass import getpass
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-BASE = "https://ateneo-web.onrender.com/api/v1"
+BASE = "https://iustitia-web.onrender.com/api/v1"
 
 
 def call(path, body=None, token=None):
