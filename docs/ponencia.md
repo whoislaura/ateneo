@@ -1,4 +1,4 @@
-# Ateneo: asistente académico con fuentes verificables
+# IustitIA: asistente académico con fuentes verificables
 
 **Asistente de estudio para la Licenciatura en Derecho de la Universidad de Pinar del Río.** Responde preguntas, genera material de estudio y crea exámenes de práctica a partir de la bibliografía oficial de la carrera. Cada afirmación se publica con la cita exacta del documento y la página de donde sale, y antes de mostrarla se comprueba que esa cita existe tal cual en la fuente.
 
@@ -18,11 +18,11 @@ En una carrera donde la fuente lo es todo, una respuesta sin fuente no sirve par
 
 ## 2. La propuesta
 
-Ateneo se basa en un principio: **ninguna afirmación sin una fuente comprobable**.
+IustitIA se basa en un principio: **ninguna afirmación sin una fuente comprobable**.
 
 - **Corpus cerrado.** El sistema solo responde con los documentos que el profesorado sube a la plataforma, clasificados por año, asignatura y tema.
 - **Cita exacta.** Cada afirmación lleva una marca que enlaza a la frase literal del PDF. El visor abre la página y resalta esa frase.
-- **Verificación automática.** Antes de publicar, el sistema comprueba cada cita contra el texto original. Si una frase no se puede verificar, se elimina, y si no queda nada verificable, Ateneo responde «No encontrado en el corpus» en lugar de inventar.
+- **Verificación automática.** Antes de publicar, el sistema comprueba cada cita contra el texto original. Si una frase no se puede verificar, se elimina, y si no queda nada verificable, IustitIA responde «No encontrado en el corpus» en lugar de inventar.
 
 Técnicamente es un sistema RAG (*Retrieval-Augmented Generation*, generación aumentada por recuperación) con una capa de verificación posterior a la generación. Esa capa es la aportación principal del proyecto.
 
@@ -87,7 +87,7 @@ Cuando un profesor sube un PDF:
 
 ### 5.2 Recuperación híbrida
 
-Una búsqueda solo vectorial falla justo donde el Derecho más lo necesita: en los términos exactos («usucapión», «casación», un número de artículo). Por eso Ateneo combina dos búsquedas:
+Una búsqueda solo vectorial falla justo donde el Derecho más lo necesita: en los términos exactos («usucapión», «casación», un número de artículo). Por eso IustitIA combina dos búsquedas:
 
 - **Texto completo** de PostgreSQL (`to_tsvector('spanish', …)`, sin acentos, con índice GIN), que encuentra los términos literales.
 - **Similitud vectorial** con pgvector (distancia coseno), que encuentra paráfrasis y conceptos relacionados.

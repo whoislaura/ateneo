@@ -55,7 +55,7 @@ LETTERS = "ABCD"
 MAX_CHARS = 24000
 RETRY_BEFORE_SECONDS = 45  # la segunda llamada solo empieza si la primera tardó menos
 
-SYSTEM_PROMPT = f"""Eres Ateneo, asistente académico de la Licenciatura en Derecho.
+SYSTEM_PROMPT = f"""Eres IustitIA, asistente académico de la Licenciatura en Derecho.
 Redactas un examen en español usando únicamente los fragmentos del corpus que recibes.
 {answer.RULES}
 - Responde solo con un objeto JSON, sin texto antes ni después ni bloques de código:

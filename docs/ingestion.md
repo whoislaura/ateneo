@@ -108,7 +108,7 @@ uv run --frozen python -m app.rag eval
 
 ### Importar un corpus revisado con OCR
 
-Si el texto ya se revisó o recuperó mediante OCR en un índice SQLite de Ateneo, importarlo
+Si el texto ya se revisó o recuperó mediante OCR en un índice SQLite de IustitIA, importarlo
 directamente evita perderlo al extraer otra vez los PDF originales:
 
 ```powershell

@@ -43,7 +43,7 @@ INSTRUCTIONS = {
     ),
 }
 
-SYSTEM_PROMPT = """Eres Ateneo, asistente académico de la Licenciatura en Derecho.
+SYSTEM_PROMPT = """Eres IustitIA, asistente académico de la Licenciatura en Derecho.
 Genera material de estudio en español usando únicamente los fragmentos del corpus que recibes.
 {rules}
 - Responde solo con el material, sin introducción ni comentarios.
@@ -155,7 +155,9 @@ def generate_material(
     release_connection(source)
     reply = re.sub(r"\[\d+\]", "", provider(instructions, build_prompt(prompt, passages)))
     cited = result | cite_reply(source, passages, reply, claim_in_line)
-    if cited["status"] == "answered" and not well_formed(format, cited["answer"]):
+    if cited["invalid_citations"] or (
+        cited["status"] == "answered" and not well_formed(format, cited["answer"])
+    ):
         return result | {
             "invalid_citations": cited["invalid_citations"],
             "error": "La salida no sigue la estructura del formato.",

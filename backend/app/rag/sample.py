@@ -76,7 +76,7 @@ def create_sample(directory: Path) -> list[dict]:
     for identifier, year, subject, topic, pages in definitions:
         pdf_path = directory / f"{identifier}.pdf"
         canvas = Canvas(str(pdf_path), pagesize=(595, 842), invariant=1, pageCompression=1)
-        canvas.setTitle("Muestra sintética Ateneo: " + identifier)
+        canvas.setTitle("Muestra sintética IustitIA: " + identifier)
         for lines in pages:
             text = canvas.beginText(40, 800)
             text.setFont("Helvetica", 11)

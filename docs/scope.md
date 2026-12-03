@@ -1,6 +1,6 @@
 # Alcance del proyecto
 
-Referencia: propuesta MVP Ateneo v1.1 proporcionada por Laura, pendiente de aprobación del cliente. Cliente: Universidad de Pinar del Río. Equipo proveedor: grupo de desarrollo de ICIMAF.
+Referencia: propuesta MVP IustitIA v1.1 proporcionada por Laura, pendiente de aprobación del cliente. Cliente: Universidad de Pinar del Río. Equipo proveedor: grupo de desarrollo de ICIMAF.
 
 ## MVP
 

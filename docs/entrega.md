@@ -1,10 +1,10 @@
 # Entrega al cliente
 
-Guía para el equipo informático que recibe Ateneo: qué servidor hace falta, cómo hacer el primer despliegue, cómo activar los despliegues automáticos, cómo traspasar el repositorio y cómo comprobar que todo funciona. El detalle de operación diaria (variables, usuarios, logs, copias) está en [despliegue](deployment.md); aquí se enlaza en lugar de repetirlo.
+Guía para el equipo informático que recibe IustitIA: qué servidor hace falta, cómo hacer el primer despliegue, cómo activar los despliegues automáticos, cómo traspasar el repositorio y cómo comprobar que todo funciona. El detalle de operación diaria (variables, usuarios, logs, copias) está en [despliegue](deployment.md); aquí se enlaza en lugar de repetirlo.
 
 ## 1. Requisitos del servidor
 
-Ateneo son tres contenedores: PostgreSQL 17 con pgvector (`db`), la API FastAPI (`api`) y Nginx con la web (`web`). Todo el estado vive en la base: los PDF subidos no se guardan, solo su texto por página, los fragmentos y sus embeddings. Conservar los PDF originales fuera del servidor (hacen falta para reindexar).
+IustitIA son tres contenedores: PostgreSQL 17 con pgvector (`db`), la API FastAPI (`api`) y Nginx con la web (`web`). Todo el estado vive en la base: los PDF subidos no se guardan, solo su texto por página, los fragmentos y sus embeddings. Conservar los PDF originales fuera del servidor (hacen falta para reindexar).
 
 | Recurso | Mínimo | Recomendado | Notas |
 |---|---|---|---|
@@ -210,7 +210,7 @@ Solo se copia Git (ramas, etiquetas, historial); no issues, PR, entornos, secret
 
 ## 5. Cambiar el proveedor de IA
 
-Ateneo acepta cualquier API compatible con OpenAI (OpenAI, Gemini, Groq, un servidor propio…). En el `.env` del servidor:
+IustitIA acepta cualquier API compatible con OpenAI (OpenAI, Gemini, Groq, un servidor propio…). En el `.env` del servidor:
 
 ```sh
 ATENEO_LLM_PROVIDER=openai
